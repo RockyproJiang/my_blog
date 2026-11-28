@@ -1,0 +1,625 @@
+<template>
+  <div class="page about-page">
+    <!-- Hero Header -->
+    <section class="about-hero">
+      <div class="container">
+        <div class="about-hero__inner reveal">
+          <div class="about-hero__text">
+            <span class="about-hero__greeting">Hello, I'm</span>
+            <h1 class="about-hero__name">江乐瑜 <span class="about-hero__name-en">Rocky Jiang</span></h1>
+            <p class="about-hero__title">2025级 金融科技 · 北京物资学院 经济学部</p>
+            <p class="about-hero__motto">&ldquo;对不会的技术永远保持好奇，坚持通过项目实战自学新框架。相信技术赋能金融创新，渴望在金融科技领域持续深耕。&rdquo;</p>
+            <div class="about-hero__pills">
+              <span v-for="p in heroPills" :key="p" class="about-hero__pill">{{ p }}</span>
+            </div>
+          </div>
+          <div class="about-hero__visual">
+            <div class="about-hero__frame">
+              <img src="https://github.com/RockyproJiang.png" alt="Rocky Jiang" class="about-hero__avatar" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bio -->
+    <section class="about-section">
+      <div class="container">
+        <div class="about-bio reveal">
+          <p class="about-bio__motto">&ldquo;{{ bio }}&rdquo;</p>
+          <p v-for="(p, i) in bioParagraphs" :key="i">{{ p }}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="about-section">
+      <div class="container">
+        <div class="stats-row reveal">
+          <div v-for="s in stats" :key="s.label" class="stats-row__item">
+            <span class="stats-row__icon">{{ s.icon }}</span>
+            <span class="stats-row__num">{{ s.number }}</span>
+            <span class="stats-row__label">{{ s.label }}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Education -->
+    <section class="about-section">
+      <div class="container">
+        <div class="section-header section-header--compact reveal">
+          <span class="section-label">Education</span>
+          <h2 class="section-title">教育背景</h2>
+        </div>
+        <div class="entry-list">
+          <article class="entry reveal">
+            <div class="entry__date">2025 – 至今</div>
+            <div class="entry__body">
+              <h3 class="entry__title">北京物资学院 · 经济学部</h3>
+              <p class="entry__sub">金融科技专业 ｜ 全日制本科 · 大二</p>
+              <ul class="dots">
+                <li v-html="'核心课程：Python 程序设计、微观经济学、高等数学；<strong>GPA 3.52 / 4.0</strong>'"></li>
+                <li>自学拓展：数据结构、爬虫技术、AI 工程化，跨学科融合金融 + 科技思维。</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Honors -->
+    <section class="about-section">
+      <div class="container">
+        <div class="section-header section-header--compact reveal">
+          <span class="section-label">Honors</span>
+          <h2 class="section-title">获奖荣誉 &amp; 证书</h2>
+        </div>
+        <div class="honors-card card reveal reveal-delay-1">
+          <div class="honors-card__grid">
+            <div v-for="(h, i) in honors" :key="i" class="honors-card__cell" :class="'honors-card__cell--' + h.kind">
+              <span class="honors-card__dot" :class="'honors-card__dot--' + h.kind"></span>
+              <span class="honors-card__icon">{{ h.icon }}</span>
+              <div class="honors-card__text">
+                <span class="honors-card__title">{{ h.title }}</span>
+                <span class="honors-card__detail">{{ h.detail }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Projects -->
+    <section class="about-section">
+      <div class="container">
+        <div class="section-header section-header--compact reveal">
+          <span class="section-label">Projects</span>
+          <h2 class="section-title">项目实践</h2>
+          <p class="section-subtitle">从桌面工具到全栈 Web 服务，从数据采集到 AI 应用——每个项目都是一次自学成果的落地。</p>
+        </div>
+        <div class="entry-list">
+          <article v-for="(p, i) in projects" :key="p.title" class="entry reveal" :class="'reveal-delay-' + Math.min(i, 4)">
+            <div class="entry__date">{{ p.date }}</div>
+            <div class="entry__body">
+              <h3 class="entry__title">
+                {{ p.title }}
+                <span v-if="p.meta" class="entry__meta">{{ p.meta }}</span>
+                <span v-if="p.note" class="entry__note">{{ p.note }}</span>
+              </h3>
+              <ul class="dots">
+                <li v-for="(pt, j) in p.points" :key="j" v-html="pt"></li>
+              </ul>
+              <div class="chips">
+                <span v-for="c in p.chips" :key="c" class="tag">{{ c }}</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Experience -->
+    <section class="about-section">
+      <div class="container">
+        <div class="section-header section-header--compact reveal">
+          <span class="section-label">Experience</span>
+          <h2 class="section-title">实践经历</h2>
+        </div>
+        <div class="entry-list">
+          <article class="entry reveal">
+            <div class="entry__date">2025.09 – 至今</div>
+            <div class="entry__body">
+              <h3 class="entry__title">校学生会宣传部 · 推送运营负责人</h3>
+              <ul class="dots">
+                <li v-html="'独立运营官方公众号与官网平台，累计编辑发布原创及活动推文 <strong>50+ 篇</strong>。'"></li>
+                <li>熟练使用秀米 / 135 编辑器及 Canva 设计工具，协同多部门高效完成内容审核及发布，提升校园媒体影响力。</li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tech Stack -->
+    <section class="about-section">
+      <div class="container">
+        <div class="section-header section-header--compact reveal">
+          <span class="section-label">Skills</span>
+          <h2 class="section-title">技术栈 &amp; AI 工程化</h2>
+        </div>
+        <div class="stack-grid">
+          <div v-for="(card, i) in stackCards" :key="card.title" class="stack-card card reveal" :class="'reveal-delay-' + (i + 1)">
+            <h3 class="stack-card__title">{{ card.title }}</h3>
+            <div class="chips chips--tight">
+              <span v-for="c in card.chips" :key="c" class="tag">{{ c }}</span>
+            </div>
+            <ul class="dots">
+              <li v-for="(pt, j) in card.points" :key="j" v-html="pt"></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Qualities -->
+    <section class="about-section">
+      <div class="container">
+        <div class="section-header section-header--compact reveal">
+          <span class="section-label">Character</span>
+          <h2 class="section-title">综合素质</h2>
+        </div>
+        <div class="entry-list">
+          <article v-for="q in qualities" :key="q.label" class="entry entry--tight reveal">
+            <div class="entry__date">{{ q.label }}</div>
+            <div class="entry__body">
+              <ul class="dots">
+                <li v-for="(pt, j) in q.points" :key="j" v-html="pt"></li>
+              </ul>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quote -->
+    <section class="about-section">
+      <div class="container">
+        <blockquote class="quote-block reveal">
+          &ldquo;对不会的技术永远保持好奇，坚持通过项目实战自学新框架。相信技术赋能金融创新，渴望在金融科技领域持续深耕，成为复合型开发者。&rdquo;
+        </blockquote>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section class="about-section">
+      <div class="container">
+        <div class="section-header section-header--compact reveal">
+          <span class="section-label">Connect</span>
+          <h2 class="section-title">联系我</h2>
+        </div>
+        <div class="contact-row reveal">
+          <div class="contact-row__main">
+            <div v-for="c in contacts" :key="c.label" class="contact-item">
+              <span class="contact-item__icon">{{ c.icon }}</span>
+              <span class="contact-item__label">{{ c.label }}</span>
+              <a v-if="c.href" :href="c.href" class="contact-item__value contact-item__value--link">{{ c.value }}</a>
+              <span v-else class="contact-item__value">{{ c.value }}</span>
+            </div>
+            <div class="contact-social">
+              <a href="https://github.com/RockyproJiang" target="_blank" rel="noopener" class="contact-social__btn">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+                GitHub
+              </a>
+              <a href="https://www.douyin.com/user/self?from_tab_name=main" target="_blank" rel="noopener" class="contact-social__btn">抖音</a>
+            </div>
+          </div>
+          <div class="contact-row__note card reveal reveal-delay-1">
+            <p>Let's talk</p>
+            <p>如果你对我的项目感兴趣，或者有合作的想法，都可以通过邮箱或微信联系我。乐于交流技术、书籍、或者任何有趣的事情。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GitHub -->
+    <section class="about-section about-section--compact">
+      <div class="container">
+        <div class="github-block card reveal">
+          <h3 class="github-block__title">
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+            GitHub 仓库
+            <a href="https://github.com/RockyproJiang?tab=repositories" target="_blank" rel="noopener" class="github-block__all">View all &rarr;</a>
+          </h3>
+          <div class="github-block__tags">
+            <a v-for="repo in repos" :key="repo.name" :href="repo.link" target="_blank" rel="noopener" class="github-block__tag">
+              <span class="lang-dot" :style="{ background: repo.color }"></span>
+              {{ repo.name }}
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer note -->
+    <section class="about-section about-section--footer">
+      <div class="container">
+        <div class="about-footer reveal">
+          <p class="about-footer__text">实习经历 · 技能图谱 · 博客文章 — 持续补充中</p>
+          <router-link to="/admin" class="about-footer__edit">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            Edit
+          </router-link>
+        </div>
+      </div>
+    </section>
+  </div>
+</template>
+
+<script setup>
+import { ref, onMounted, watch } from "vue"
+import { store, getKey } from "../lib/content.js"
+
+// 默认内容（管理面板保存的 site_about 会覆盖对应字段）
+const heroPills = [
+  "北京物资学院 · 金融科技",
+  "大二（25级）· 20岁 · 男",
+  "GPA 3.52 / 4.0",
+  "求职意向：金融科技 / 数据分析 / AI 应用开发",
+  "期望城市：北京",
+]
+
+const bio = ref("a college student's self learning diary.")
+const bioParagraphs = ref([
+  "我是 Rocky，一个对技术和创造充满热情的金融科技专业学生。热衷于将技术方案落地为实际产品——从桌面应用到 Web 服务，从数据爬取到 AI 对话，享受从 0 到 1 的构建过程。",
+  "编程之外，我还是狂热的英语原版书读者，累计阅读 20+ 系列读物。生活中喜欢钓鱼、烘焙和钩针——这些安静的活动给了我另一种思考的方式。"
+])
+
+const stats = ref([
+  { icon: "🎓", number: "3.52", label: "GPA / 4.0" },
+  { icon: "🧩", number: "5", label: "项目实践" },
+  { icon: "📦", number: "16", label: "开源项目" },
+  { icon: "🏅", number: "8", label: "荣誉证书" }
+])
+
+// 项目实践
+const projects = [
+  {
+    date: "2026.09 – 2026.10",
+    title: "财报智析 ｜ 上市公司年报财务分析工具",
+    meta: "核心开发",
+    points: [
+      "使用 Python 构建年报解析引擎，从上市公司 PDF 年报中自动抽取资产负债表、利润表、现金流量表三大报表数据。",
+      "实现偿债、营运、盈利、成长与现金流质量等核心财务指标计算，执行会计勾稽校验，结合规则引擎识别异常并评估财务风险。",
+      "接入 DeepSeek 大模型，对异常指标自动生成专项归因分析，输出可读性强的分析结论。",
+    ],
+    chips: ["Python", "Pandas", "PDF 解析", "规则引擎", "DeepSeek API"],
+  },
+  {
+    date: "2026.05 – 至今",
+    title: "慧食健康食谱平台",
+    meta: "独立开发",
+    note: "软件著作权申请中",
+    points: [
+      "独立完成 Flask 3.x + MySQL 全栈开发，实现用户注册登录、Session 认证、三餐智能推荐、AI 问答与签到打卡等完整业务闭环。",
+      "集成 OpenAI 兼容接口（讯飞星火等）实现 AI 对话与个性化食谱推荐；前端基于 HTML / CSS / JavaScript + Vue 构建响应式界面。",
+      "项目已提交软件著作权申请，当前处于审核阶段。",
+    ],
+    chips: ["Flask", "MySQL", "Vue", "AI 大模型接口", "PyMySQL"],
+  },
+  {
+    date: "2025.11 – 2026.02",
+    title: "12306 高铁票价查询工具",
+    meta: "独立开发",
+    points: [
+      "基于 Tkinter 开发图形界面，结合 Requests + XPath 解析 12306 公开余票及价格数据，实现车次筛选与票价对比。",
+      "利用 Matplotlib 绘制不同车次价位散点图，集成异常处理与本地缓存，提升查询效率与用户体验。",
+    ],
+    chips: ["Tkinter", "XPath", "Matplotlib", "缓存机制"],
+  },
+  {
+    date: "2025.12",
+    title: "医智通 Medi_Info_Hub",
+    meta: "独立开发",
+    points: [
+      "Python + CustomTkinter 桌面端健康服务应用，集成讯飞星火 AI 医生，支持智能问诊与多轮对话记忆。",
+      "聚合健康科普、医疗新闻与医院挂号入口，使用 SQLite 完成本地数据存储。",
+    ],
+    chips: ["Python", "CustomTkinter", "SQLite", "讯飞星火 API"],
+  },
+  {
+    date: "2025.10 – 2025.12",
+    title: "北京物资学院校园交互指南",
+    meta: "独立开发",
+    points: [
+      "基于 Vue 3 + Vite 构建响应式前端，实现交互式地图、建筑信息查询与校内路径导航。",
+      "组件化开发 + 动态数据绑定，优化移动端浏览体验与页面加载性能。",
+    ],
+    chips: ["Vue 3", "Vite", "JavaScript"],
+  },
+]
+
+// 技术栈 & AI 工程化
+const stackCards = [
+  {
+    title: "核心开发技能",
+    chips: ["Python（精通）", "Java（熟练）", "MySQL", "Flask", "Vue", "Pandas / NumPy", "网络爬虫", "HTML5 / CSS3 / JS", "Git"],
+    points: [
+      "精通 Python 及 Pandas / NumPy 数据生态；熟练使用 Java、Flask 与 Vue 进行全栈开发，掌握 MySQL 数据库设计与 SQL 优化。",
+      "具备网络爬虫、数据清洗与可视化能力，可独立完成从数据采集、处理到前端展示的完整链路，熟悉 Git 协作流程。",
+    ],
+  },
+  {
+    title: "AI 工作流 & 工具链",
+    chips: ["LangChain", "Prompt 工程", "RAG", "MCP", "Harness Engineering", "Codex", "Claude Code", "Work Buddy", "DeepSeek Harness", "OpenClaw", "Cursor / Copilot"],
+    points: [
+      "深度使用 Claude、Claude Code、Codex 等主流模型与工具，擅长构建自动化 AI 工作流与智能体编排。",
+      "具备 RAG 检索增强、MCP 工具调用协议与 Harness Engineering 的工程实践经验，持续提升模型输出精准度。",
+    ],
+  },
+]
+
+// 综合素质
+const qualities = [
+  {
+    label: "自学驱动",
+    points: [
+      "<strong>极强的自驱力</strong> — 通过官方文档、开源项目与论文主动学习前沿框架，保持每日技术输入；对量化分析、AI + 金融方向抱有浓厚兴趣。",
+      "熟练使用 Office / WPS，擅长制作高质量汇报文档与数据报表；GitHub 持续维护项目仓库，注重代码规范与文档撰写。",
+    ],
+  },
+  {
+    label: "协作沟通",
+    points: [
+      "在学生会宣传部统筹跨部门合作，参与 3 场校级活动宣发；善于清晰表达技术思路，曾为部门成员培训排版与基础设计工具。",
+    ],
+  },
+]
+
+// 获奖荣誉与证书（与简历一致，8 项）
+const defaultHonors = [
+  { icon: "🏆", kind: "award", title: "2026 中国国际大学生创新大赛", detail: "省级二等奖 · 负责人" },
+  { icon: "✔", kind: "cert", title: "大学英语六级（CET-6）", detail: "538 分" },
+  { icon: "🏆", kind: "award", title: "北京大学生创新创业大赛", detail: "三等奖 · 负责人" },
+  { icon: "🏆", kind: "award", title: "2026 全国大学生英语竞赛（NECCS）", detail: "三等奖" },
+  { icon: "🏆", kind: "award", title: "第三届“潮头杯”创新创业大赛", detail: "校级二等奖 · 负责人" },
+  { icon: "✔", kind: "cert", title: "全国计算机等级考试二级", detail: "MS Office + Python 程序设计" },
+  { icon: "🏆", kind: "award", title: "2026 年挑战杯", detail: "三等奖" },
+  { icon: "🏆", kind: "award", title: "2026 年暑期社会实践", detail: "校级一等奖" },
+]
+const honors = ref(defaultHonors)
+
+const contacts = ref([
+  { icon: "✉", label: "Email", value: "13146617300@163.com", href: "mailto:13146617300@163.com" },
+  { icon: "☎", label: "电话", value: "13146617300", href: "tel:13146617300" },
+  { icon: "💬", label: "微信", value: "13146617300" },
+  { icon: "⌨", label: "GitHub", value: "RockyproJiang", href: "https://github.com/RockyproJiang" },
+  { icon: "🎵", label: "抖音", value: "Rockypro", href: "https://www.douyin.com/user/self?from_tab_name=main" },
+])
+
+// 读取管理面板保存的内容（Admin 页 → site_about，存服务器），存在则覆盖
+function applySavedAbout() {
+  const d = getKey("site_about")
+  if (!d || typeof d !== "object") return
+  try {
+    const paras = []
+    if (d.bio1 && d.bio1.trim()) paras.push(d.bio1.trim())
+    if (d.bio2 && d.bio2.trim()) paras.push(d.bio2.trim())
+    if (paras.length) bioParagraphs.value = paras
+    if (d.email) contacts.value = contacts.value.map(c => c.label === "Email" ? { ...c, value: d.email, href: "mailto:" + d.email } : c)
+    if (d.phone) contacts.value = contacts.value.map(c => (c.label === "电话" || c.label === "Phone") ? { ...c, value: d.phone, href: "tel:" + d.phone } : c)
+    if (d.wechat) contacts.value = contacts.value.map(c => (c.label === "微信" || c.label === "WeChat") ? { ...c, value: d.wechat } : c)
+    if (d.statLang) stats.value = stats.value.map(s => s.label === "语言/框架" ? { ...s, number: d.statLang } : s)
+    if (d.statProjects) stats.value = stats.value.map(s => s.label === "开源项目" ? { ...s, number: d.statProjects } : s)
+    if (d.statBooks) stats.value = stats.value.map(s => s.label === "阅读系列" ? { ...s, number: d.statBooks } : s)
+    // 获奖与证书：每行一条 "项目名,奖项,比赛名称" / "证书名称,组织"
+    const awards = (d.awardsRaw || "").split("\\n").map(l => l.trim()).filter(Boolean)
+      .map(l => { const [title, prize, contest] = l.split(",").map(s => s.trim()); return { icon: "🏆", kind: "award", title: title || "", detail: [prize, contest].filter(Boolean).join(" · ") } })
+      .filter(h => h.title)
+    const certs = (d.certsRaw || "").split("\\n").map(l => l.trim()).filter(Boolean)
+      .map(l => { const [title, org] = l.split(",").map(s => s.trim()); return { icon: "✔", kind: "cert", title: title || "", detail: org || "" } })
+      .filter(h => h.title)
+    const merged = []
+    const maxLen = Math.max(awards.length, certs.length)
+    for (let i = 0; i < maxLen; i++) {
+      if (awards[i]) merged.push(awards[i])
+      if (certs[i]) merged.push(certs[i])
+    }
+    if (merged.length) honors.value = merged
+  } catch (e) { /* site_about 内容损坏时回退默认 */ }
+}
+
+// 数据可能晚于组件挂载到达（或后台编辑后返回本页），变化时重新套用
+applySavedAbout()
+watch(() => store.data["site_about"], applySavedAbout)
+
+// 与 GitHub 仓库同步（https://api.github.com/users/RockyproJiang/repos，共 16 个）
+const repos = [
+  { name: "Crochet-Doll-Studio", color: "#e34c26", link: "https://github.com/RockyproJiang/Crochet-Doll-Studio" },
+  { name: "research-report-fact-checker", color: "#3572A5", link: "https://github.com/RockyproJiang/research-report-fact-checker" },
+  { name: "annual-report-financial-analyzer", color: "#3572A5", link: "https://github.com/RockyproJiang/annual-report-financial-analyzer" },
+  { name: "Chocolate-Nonet-Cake-Recipe", color: "#e34c26", link: "https://github.com/RockyproJiang/Chocolate-Nonet-Cake-Recipe" },
+  { name: "12306-Query-Tool-FastAPI", color: "#e34c26", link: "https://github.com/RockyproJiang/12306-Query-Tool-FastAPI" },
+  { name: "Veg_price_grab", color: "#3572A5", link: "https://github.com/RockyproJiang/Veg_price_grab" },
+  { name: "Local_deepseek_app", color: "#3572A5", link: "https://github.com/RockyproJiang/Local_deepseek_app" },
+  { name: "Local_deepseek_web", color: "#3572A5", link: "https://github.com/RockyproJiang/Local_deepseek_web" },
+  { name: "huishi-health-recipes", color: "#3572A5", link: "https://github.com/RockyproJiang/huishi-health-recipes" },
+  { name: "beijing-wuzi-campus-guide", color: "#41b883", link: "https://github.com/RockyproJiang/beijing-wuzi-campus-guide" },
+  { name: "exam-quiz-collection", color: "#e34c26", link: "https://github.com/RockyproJiang/2026fintech-wuzi-exam-quiz-collection" },
+  { name: "Medi_Info_Hub", color: "#3572A5", link: "https://github.com/RockyproJiang/Medi_Info_Hub" },
+  { name: "Student-Manager-Flask", color: "#3572A5", link: "https://github.com/RockyproJiang/Student-Manager-Flask" },
+  { name: "Student-Manager-SQLite", color: "#3572A5", link: "https://github.com/RockyproJiang/Student-Manager-SQLite" },
+  { name: "Student-manager", color: "#3572A5", link: "https://github.com/RockyproJiang/Student-manager" },
+  { name: "12306-Query-Tool", color: "#3572A5", link: "https://github.com/RockyproJiang/12306-Query-Tool" }
+]
+
+onMounted(() => {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add("visible") })
+  }, { threshold: 0.10 })
+  document.querySelectorAll(".reveal:not(.visible)").forEach(el => observer.observe(el))
+})
+</script>
+
+<style scoped>
+/* === Hero === */
+.about-hero { padding: 24px 0 80px; }
+.about-hero__inner { display: flex; align-items: center; gap: 72px; }
+.about-hero__text { flex: 1; }
+.about-hero__name-en { font-size: 1.15rem; font-weight: 500; color: var(--color-text-muted); letter-spacing: 0.06em; margin-left: 10px; }
+.about-hero__motto {
+  font-family: var(--font-serif); font-size: 0.95rem; color: var(--color-terra-deep);
+  line-height: 1.85; margin-top: 14px; max-width: 46ch;
+}
+.about-hero__pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.about-hero__pill {
+  font-size: 0.72rem; font-weight: 600; color: var(--color-accent);
+  background: var(--color-accent-soft); border: 1px solid var(--color-accent-subtle);
+  border-radius: 4px; padding: 3px 9px; white-space: nowrap; font-family: var(--font-cn);
+}
+.about-hero__greeting { font-size: 0.78rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--color-text-light); margin-bottom: 14px; display: block; }
+.about-hero__name { font-family: var(--font-serif); font-size: 3.8rem; font-weight: 700; line-height: 1.1; letter-spacing: 0.01em; color: var(--color-text); margin-bottom: 16px; }
+.about-hero__title { font-family: var(--font-serif); font-size: 1.02rem; color: var(--color-accent); font-weight: 500; margin-bottom: 6px; letter-spacing: 0.03em; }
+.about-hero__visual { flex-shrink: 0; }
+.about-hero__frame {
+  width: 200px; height: 200px; border-radius: 50%; overflow: hidden;
+  border: 1px solid var(--color-border); outline: 1px solid var(--color-border-hover);
+  outline-offset: 5px; box-shadow: var(--color-shadow-lg);
+}
+.about-hero__avatar { width: 100%; height: 100%; object-fit: cover; filter: saturate(0.92); }
+
+/* === Section shells === */
+.about-section { padding: 0; margin-bottom: var(--section-gap); }
+.about-section--compact { padding: 0; margin-bottom: 64px; }
+.about-section--footer { padding: 0; }
+.section-header--compact { margin-bottom: 36px; }
+
+/* === Bio === */
+.about-bio { max-width: 640px; }
+.about-bio p { font-size: 0.95rem; color: var(--color-text-muted); line-height: 1.85; font-family: var(--font-cn); margin-bottom: 16px; }
+.about-bio p:last-child { margin-bottom: 0; }
+.about-bio__motto {
+  font-family: var(--font-serif) !important;
+  font-size: 1.05rem !important;
+  color: var(--color-terra-deep) !important;
+  letter-spacing: 0.04em;
+  padding-left: 16px;
+  border-left: 2px solid var(--color-terra-subtle);
+}
+
+/* === Stats Row === */
+.stats-row { display: flex; justify-content: center; gap: 0; border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
+.stats-row__item { flex: 1; text-align: center; padding: 32px 16px; border-right: 1px solid var(--color-border); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.stats-row__item:last-child { border-right: none; }
+.stats-row__icon { font-size: 1.4rem; margin-bottom: 6px; }
+.stats-row__num { font-family: var(--font-serif); font-size: 2rem; font-weight: 700; color: var(--color-accent); }
+.stats-row__label { font-size: 0.82rem; color: var(--color-text-muted); font-family: var(--font-cn); }
+
+/* === Entry list（教育 / 项目 / 实践 / 综合素质） === */
+.entry-list { display: flex; flex-direction: column; }
+.entry { display: grid; grid-template-columns: 132px 1fr; gap: 28px; padding: 24px 0; border-top: 1px solid var(--color-border); }
+.entry:last-child { border-bottom: 1px solid var(--color-border); }
+.entry--tight { padding: 18px 0; }
+.entry__date { font-family: var(--font-sans); font-size: 0.76rem; font-weight: 600; letter-spacing: 0.03em; color: var(--color-terra-deep); padding-top: 4px; line-height: 1.5; }
+.entry__title { font-family: var(--font-serif); font-size: 1.12rem; font-weight: 600; letter-spacing: 0.02em; line-height: 1.45; color: var(--color-text); }
+.entry__meta {
+  display: inline-block; margin-left: 8px; font-family: var(--font-sans);
+  font-size: 0.66rem; font-weight: 600; letter-spacing: 0.04em; color: var(--color-accent);
+  background: var(--color-accent-soft); border-radius: 2px; padding: 1px 7px; vertical-align: 2px;
+}
+.entry__note { display: inline-block; margin-left: 6px; font-family: var(--font-sans); font-size: 0.68rem; font-weight: 500; color: var(--color-moss-deep); background: var(--color-moss-soft); border-radius: 2px; padding: 1px 7px; vertical-align: 2px; }
+.entry__sub { font-size: 0.82rem; color: var(--color-text-light); margin-top: 4px; font-family: var(--font-cn); }
+
+/* === Dots === */
+.dots { margin-top: 10px; display: flex; flex-direction: column; gap: 5px; }
+.entry__body > .dots:first-child,
+.dots:first-child { margin-top: 0; }
+.dots li { position: relative; padding-left: 14px; font-size: 0.88rem; color: var(--color-text-muted); line-height: 1.75; font-family: var(--font-cn); }
+.dots li::before { content: ""; position: absolute; left: 2px; top: 0.74em; width: 4px; height: 4px; border-radius: 50%; background: var(--color-border-hover); }
+.dots li :deep(strong) { color: var(--color-text); font-weight: 600; }
+
+/* === Chips === */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.chips--tight { margin-top: 0; margin-bottom: 14px; }
+
+/* === Honors Card === */
+.honors-card { padding: 6px; overflow: hidden; }
+.honors-card__grid { display: grid; grid-template-columns: 1fr 1fr; }
+.honors-card__cell { display: flex; align-items: center; gap: 12px; padding: 16px 20px; position: relative; transition: var(--transition-soft); border-bottom: 1px solid var(--color-border); border-right: 1px solid var(--color-border); }
+.honors-card__cell:nth-child(even) { border-right: none; }
+.honors-card__cell:nth-last-child(-n+2) { border-bottom: none; }
+.honors-card__cell:hover { background: var(--color-bg-alt); }
+.honors-card__dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; background: var(--color-border-hover); }
+.honors-card__dot--award { background: var(--color-terra); }
+.honors-card__dot--cert { background: var(--color-moss); }
+.honors-card__icon { font-size: 1.2rem; flex-shrink: 0; opacity: 0.85; }
+.honors-card__text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.honors-card__title { font-size: 0.88rem; font-weight: 600; color: var(--color-text); line-height: 1.35; }
+.honors-card__detail { font-size: 0.76rem; color: var(--color-text-muted); line-height: 1.45; margin-top: 2px; font-family: var(--font-cn); }
+
+/* === Stack === */
+.stack-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+.stack-card { padding: 26px 28px; }
+.stack-card__title { font-family: var(--font-serif); font-size: 1.02rem; font-weight: 600; letter-spacing: 0.03em; margin-bottom: 14px; color: var(--color-text); }
+.stack-card .dots { margin-top: 14px; }
+
+/* === Quote === */
+.quote-block {
+  font-family: var(--font-serif); font-size: 1.02rem; line-height: 1.95; letter-spacing: 0.02em;
+  color: var(--color-terra-deep); border-left: 2px solid var(--color-terra-subtle);
+  padding: 4px 0 4px 20px; max-width: 780px;
+}
+
+/* === Contact === */
+.contact-row { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+.contact-item { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--color-border); }
+.contact-item:last-of-type { border-bottom: none; margin-bottom: 18px; }
+.contact-item__icon { font-size: 1.2rem; width: 36px; text-align: center; flex-shrink: 0; }
+.contact-item__label { font-size: 0.72rem; color: var(--color-text-light); text-transform: uppercase; letter-spacing: 0.1em; min-width: 60px; }
+.contact-item__value { font-size: 0.92rem; font-weight: 500; color: var(--color-text); margin-left: auto; }
+.contact-item__value--link { transition: var(--transition-soft); }
+.contact-item__value--link:hover { color: var(--color-accent); }
+.contact-social { display: flex; gap: 10px; }
+.contact-social__btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); font-size: 0.84rem; color: var(--color-text-muted); transition: var(--transition-soft); }
+.contact-social__btn:hover { border-color: var(--color-accent); color: var(--color-accent); background: var(--color-accent-soft); }
+.contact-row__note { padding: 32px; text-align: center; display: flex; flex-direction: column; justify-content: center; }
+.contact-row__note p:first-child { font-family: var(--font-serif); font-size: 1.25rem; font-weight: 600; margin-bottom: 12px; color: var(--color-text); letter-spacing: 0.04em; }
+.contact-row__note p:last-child { font-size: 0.88rem; color: var(--color-text-muted); line-height: 1.85; font-family: var(--font-cn); }
+
+/* === GitHub Block === */
+.github-block { padding: 28px 32px; }
+.github-block__title { display: flex; align-items: center; gap: 8px; font-family: var(--font-serif); font-size: 1rem; font-weight: 600; margin-bottom: 18px; letter-spacing: 0.03em; }
+.github-block__all { margin-left: auto; font-family: var(--font-sans); font-size: 0.82rem; color: var(--color-accent); font-weight: 500; }
+.github-block__tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.github-block__tag { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--color-border); border-radius: 2px; font-size: 0.77rem; color: var(--color-text-muted); transition: var(--transition-soft); text-decoration: none; }
+.github-block__tag:hover { border-color: var(--color-accent); color: var(--color-accent); background: var(--color-accent-soft); }
+.lang-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; opacity: 0.85; }
+
+/* === Footer === */
+.about-footer { display: flex; justify-content: space-between; align-items: center; }
+.about-footer__text { font-size: 0.84rem; color: var(--color-text-light); }
+.about-footer__edit { display: inline-flex; align-items: center; gap: 5px; font-size: 0.78rem; color: var(--color-text-light); padding: 6px 12px; border-radius: var(--radius-sm); transition: var(--transition-soft); }
+.about-footer__edit:hover { color: var(--color-text-muted); background: var(--color-bg-alt); }
+
+@media (max-width: 860px) {
+  .stack-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+  .about-hero__inner { flex-direction: column-reverse; gap: 32px; text-align: center; }
+  .about-hero__name { font-size: 2.4rem; }
+  .about-hero__frame { width: 150px; height: 150px; }
+  .about-hero__motto { margin-left: auto; margin-right: auto; }
+  .about-bio { max-width: none; }
+  .stats-row { flex-wrap: wrap; }
+  .stats-row__item { flex: 1 1 50%; border-right: none; border-bottom: 1px solid var(--color-border); }
+  .stats-row__item:nth-child(n+3) { border-bottom: none; }
+  .entry { grid-template-columns: 1fr; gap: 8px; padding: 20px 0; }
+  .entry__date { padding-top: 0; }
+  .honors-card__grid { grid-template-columns: 1fr; }
+  .honors-card__cell { border-right: none; border-bottom: 1px solid var(--color-border) !important; }
+  .honors-card__cell:last-child { border-bottom: none !important; }
+  .contact-row { grid-template-columns: 1fr; }
+  .about-footer { flex-direction: column; gap: 12px; text-align: center; }
+}
+</style>

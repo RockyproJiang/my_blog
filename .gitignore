@@ -1,0 +1,26 @@
+# 依赖与构建产物
+node_modules/
+dist/
+deploy/
+
+# 部署中间产物（本地构建缓存，不应入库）
+.deploy-*/
+
+# 服务端运行时数据（SQLite 库与上传内容）
+server/data/
+*.db
+*.db-shm
+*.db-wal
+
+# 压缩包等临时文件
+*.tar
+*.tar.gz
+.write_test_tmp
+
+# 系统与编辑器杂项
+.DS_Store
+Thumbs.db
+*.local
+.vscode/*
+!.vscode/extensions.json
+.idea/
