@@ -33,7 +33,7 @@ export function useReveal() {
           }
         }
       },
-      { threshold: 0.1 }
+      { threshold: 0.08, rootMargin: "0px 0px -6% 0px" }
     )
     items.forEach((el) => io.observe(el))
   }

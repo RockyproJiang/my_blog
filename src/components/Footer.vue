@@ -1,17 +1,19 @@
 <template>
   <footer class="footer">
-    <div class="divider"></div>
     <div class="container footer__inner">
-      <p class="footer__copy">&copy; {{ year }} Rocky Jiang &mdash; Built with Vue &amp; Vite</p>
-      <div class="footer__links">
-        <a href="https://github.com/RockyproJiang" target="_blank" rel="noopener">GitHub</a>
-        <span class="footer__sep">&middot;</span>
-        <a href="mailto:13146617300@163.com">Email</a>
-        <span class="footer__sep">&middot;</span>
-        <router-link to="/admin">Admin</router-link>
-        <span class="footer__sep">&middot;</span>
-        <button type="button" class="footer__top" @click="toTop">回到顶部 ↑</button>
+      <div class="footer__brand">
+        <span class="footer__word">Rocky Jiang</span>
+        <p class="footer__copy">&copy; {{ year }} 江乐瑜 · 用 Vue &amp; Vite 手工打造</p>
       </div>
+      <nav class="footer__links">
+        <a href="https://github.com/RockyproJiang" target="_blank" rel="noopener">GitHub</a>
+        <a href="mailto:13146617300@163.com">Email</a>
+        <router-link to="/admin">Admin</router-link>
+        <button type="button" class="footer__top" @click="toTop">
+          回到顶部
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M8 13V3M8 3L3.5 7.5M8 3l4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </nav>
     </div>
   </footer>
 </template>
@@ -23,14 +25,59 @@ function toTop() {
 }
 </script>
 <style scoped>
-.footer { padding: 48px 0; margin-top: 48px; }
-.footer__inner { display: flex; justify-content: space-between; align-items: center; padding-top: 24px; }
-.footer__copy { font-size: 0.82rem; color: var(--color-text-light); letter-spacing: 0.02em; }
-.footer__links { display: flex; align-items: center; gap: 10px; }
-.footer__links a { font-size: 0.82rem; color: var(--color-text-muted); transition: var(--transition-soft); }
-.footer__links a:hover { color: var(--color-accent); }
-.footer__sep { color: var(--color-border-hover); font-size: 0.82rem; }
-.footer__top { border: none; background: none; padding: 0; cursor: pointer; font: inherit; font-size: 0.82rem; color: var(--color-text-muted); transition: var(--transition-soft); }
-.footer__top:hover { color: var(--color-accent); }
-@media (max-width: 600px) { .footer__inner { flex-direction: column; gap: 10px; text-align: center; } }
+.footer {
+  position: relative;
+  padding: 84px 0 56px;
+  margin-top: 60px;
+  background:
+    radial-gradient(50% 60% at 85% 10%, rgba(191, 100, 64, 0.06), transparent 70%),
+    radial-gradient(50% 60% at 10% 90%, rgba(47, 86, 114, 0.07), transparent 70%);
+  border-top: 1px solid var(--color-border);
+  overflow: hidden;
+}
+.footer::before {
+  content: '';
+  position: absolute;
+  top: -40px; left: 50%;
+  transform: translateX(-50%);
+  width: 60%;
+  height: 80px;
+  background: radial-gradient(closest-side, rgba(47, 86, 114, 0.10), transparent);
+  filter: blur(10px);
+  pointer-events: none;
+}
+.footer__inner { display: flex; justify-content: space-between; align-items: flex-end; gap: 28px; position: relative; }
+.footer__word {
+  font-family: var(--font-serif);
+  font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+  background: var(--grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.footer__copy { margin-top: 12px; font-size: 0.82rem; color: var(--color-text-light); letter-spacing: 0.02em; }
+.footer__links { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.footer__links a,
+.footer__top {
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+  padding: 8px 14px;
+  border-radius: 999px;
+  transition: var(--transition-soft);
+  letter-spacing: 0.02em;
+}
+.footer__links a:hover,
+.footer__top:hover {
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+  transform: translateY(-1px);
+}
+.footer__top { display: inline-flex; align-items: center; gap: 6px; }
+@media (max-width: 600px) {
+  .footer { padding: 60px 0 44px; }
+  .footer__inner { flex-direction: column; align-items: flex-start; gap: 22px; }
+}
 </style>
