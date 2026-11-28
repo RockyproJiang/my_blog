@@ -144,6 +144,13 @@ h1, h2, h3, h4 { color: var(--color-text); }
 .divider { height: 1px; background: var(--color-border); margin: 0; }
 .page { min-height: 60vh; }
 
+/* === 尊重系统"减少动态效果"设置：关闭动画与平滑滚动，reveal 直接可见 === */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  .reveal { opacity: 1; transform: none; }
+}
+
 @media (max-width: 768px) {
   :root { --section-gap: 80px; }
   .section-title { font-size: 1.8rem; }

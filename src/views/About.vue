@@ -259,6 +259,7 @@
 <script setup>
 import { ref, onMounted, watch } from "vue"
 import { store, getKey } from "../lib/content.js"
+import { useReveal } from "../lib/useReveal.js"
 
 // 默认内容（管理面板保存的 site_about 会覆盖对应字段）
 const heroPills = [
@@ -409,14 +410,12 @@ function applySavedAbout() {
     if (d.email) contacts.value = contacts.value.map(c => c.label === "Email" ? { ...c, value: d.email, href: "mailto:" + d.email } : c)
     if (d.phone) contacts.value = contacts.value.map(c => (c.label === "电话" || c.label === "Phone") ? { ...c, value: d.phone, href: "tel:" + d.phone } : c)
     if (d.wechat) contacts.value = contacts.value.map(c => (c.label === "微信" || c.label === "WeChat") ? { ...c, value: d.wechat } : c)
-    if (d.statLang) stats.value = stats.value.map(s => s.label === "语言/框架" ? { ...s, number: d.statLang } : s)
     if (d.statProjects) stats.value = stats.value.map(s => s.label === "开源项目" ? { ...s, number: d.statProjects } : s)
-    if (d.statBooks) stats.value = stats.value.map(s => s.label === "阅读系列" ? { ...s, number: d.statBooks } : s)
     // 获奖与证书：每行一条 "项目名,奖项,比赛名称" / "证书名称,组织"
-    const awards = (d.awardsRaw || "").split("\\n").map(l => l.trim()).filter(Boolean)
+    const awards = (d.awardsRaw || "").split("\n").map(l => l.trim()).filter(Boolean)
       .map(l => { const [title, prize, contest] = l.split(",").map(s => s.trim()); return { icon: "🏆", kind: "award", title: title || "", detail: [prize, contest].filter(Boolean).join(" · ") } })
       .filter(h => h.title)
-    const certs = (d.certsRaw || "").split("\\n").map(l => l.trim()).filter(Boolean)
+    const certs = (d.certsRaw || "").split("\n").map(l => l.trim()).filter(Boolean)
       .map(l => { const [title, org] = l.split(",").map(s => s.trim()); return { icon: "✔", kind: "cert", title: title || "", detail: org || "" } })
       .filter(h => h.title)
     const merged = []
@@ -453,12 +452,8 @@ const repos = [
   { name: "12306-Query-Tool", color: "#3572A5", link: "https://github.com/RockyproJiang/12306-Query-Tool" }
 ]
 
-onMounted(() => {
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add("visible") })
-  }, { threshold: 0.10 })
-  document.querySelectorAll(".reveal:not(.visible)").forEach(el => observer.observe(el))
-})
+const { observe } = useReveal()
+onMounted(() => observe())
 </script>
 
 <style scoped>

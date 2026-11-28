@@ -13,15 +13,16 @@
             </router-link>
           </li>
         </ul>
-        <button class="navbar__toggle" @click="mobileOpen = !mobileOpen" :class="{ open: mobileOpen }" aria-label="Menu">
+        <button class="navbar__toggle" @click="toggleDrawer" :class="{ open: mobileOpen }" :aria-expanded="mobileOpen" :aria-label="mobileOpen ? '关闭菜单' : '打开菜单'">
           <span></span><span></span><span></span>
         </button>
       </div>
     </nav>
     <div class="navbar__mobile" :class="{ open: mobileOpen }">
-      <router-link v-for="link in links" :key="link.path" :to="link.path" class="navbar__mobile-link" @click="mobileOpen = false">{{ link.label }}</router-link>
+      <router-link v-for="link in links" :key="link.path" :to="link.path" class="navbar__mobile-link" @click="closeDrawer">{{ link.label }}</router-link>
     </div>
   </header>
+  <div v-if="mobileOpen" class="navbar__scrim" @click="closeDrawer"></div>
 </template>
 
 <script setup>
@@ -38,8 +39,28 @@ const links = [
 ]
 function isActive(path) { return route.path === path || (path === '/interests' && route.path.startsWith('/interests')) }
 function handleScroll() { scrolled.value = window.scrollY > 20 }
-onMounted(() => window.addEventListener('scroll', handleScroll, { passive: true }))
-onUnmounted(() => window.removeEventListener('scroll', handleScroll))
+
+/* 移动端抽屉：锁定背景滚动、Esc 关闭、遮罩点击关闭 */
+function openDrawer() {
+  mobileOpen.value = true
+  document.body.style.overflow = 'hidden'
+}
+function closeDrawer() {
+  mobileOpen.value = false
+  document.body.style.overflow = ''
+}
+function toggleDrawer() { mobileOpen.value ? closeDrawer() : openDrawer() }
+function onKeydown(e) { if (e.key === 'Escape') closeDrawer() }
+
+onMounted(() => {
+  window.addEventListener('scroll', handleScroll, { passive: true })
+  window.addEventListener('keydown', onKeydown)
+})
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleScroll)
+  window.removeEventListener('keydown', onKeydown)
+  document.body.style.overflow = ''
+})
 </script>
 
 <style scoped>
@@ -70,5 +91,7 @@ onUnmounted(() => window.removeEventListener('scroll', handleScroll))
 .navbar__mobile.open { right: 0; visibility: visible; }
 .navbar__mobile-link { display: block; padding: 16px 0; font-family: var(--font-serif); font-size: 1.1rem; font-weight: 500; color: var(--color-text-muted); border-bottom: 1px solid var(--color-border); transition: var(--transition-soft); }
 .navbar__mobile-link:hover { color: var(--color-accent); }
+.navbar__scrim { position: fixed; inset: 0; top: var(--nav-height); background: rgba(51, 48, 42, 0.28); z-index: 90; animation: navbar-scrim-in 0.3s ease forwards; }
+@keyframes navbar-scrim-in { from { opacity: 0; } to { opacity: 1; } }
 @media (max-width: 768px) { .navbar__links { display: none; } .navbar__toggle { display: block; } }
 </style>

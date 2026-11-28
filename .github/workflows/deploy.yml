@@ -1,0 +1,45 @@
+name: Deploy to GitHub Pages
+
+# push 到 main 分支自动构建并部署到 GitHub Pages。
+# 站点地址形如 https://<user>.github.io/My_Blog/（项目页带仓库名子路径）。
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # vite base 是 /My_Blog/，资源引用都带这个前缀；
+      # Pages 站点根即 /My_Blog/，因此把 dist 放进同名子目录再上传，
+      # 否则构建产物的 assets 会与站点路径错位导致 404。
+      - run: rm -rf .pages-deploy && mkdir -p .pages-deploy && cp -r dist .pages-deploy/My_Blog
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .pages-deploy
+
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

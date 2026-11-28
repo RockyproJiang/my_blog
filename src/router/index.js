@@ -4,6 +4,7 @@ import About from '@/views/About.vue'
 import Projects from '@/views/Projects.vue'
 import Interests from '@/views/Interests.vue'
 import Admin from '@/views/Admin.vue'
+import NotFound from '@/views/NotFound.vue'
 
 const routes = [
   { path: '/', name: 'Home', component: Home },
@@ -16,7 +17,9 @@ const routes = [
   // 阅读归入兴趣页的「阅读」板块；联系方式并入「个人」页
   { path: '/reading', redirect: { path: '/interests', hash: '#interest-reading' } },
   { path: '/contact', redirect: { path: '/about' } },
-  { path: '/admin', name: 'Admin', component: Admin }
+  { path: '/admin', name: 'Admin', component: Admin },
+  // 未匹配的任何路径统一进 404（hash 模式下防空白页）
+  { path: '/:pathMatch(.*)*', name: 'NotFound', component: NotFound }
 ]
 
 const router = createRouter({

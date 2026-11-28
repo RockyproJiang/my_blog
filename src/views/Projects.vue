@@ -45,6 +45,9 @@
 
 <script setup>
 import { ref, computed, onMounted } from "vue"
+import { useReveal } from "../lib/useReveal.js"
+
+const { observe } = useReveal()
 
 const activeTab = ref("all")
 
@@ -93,12 +96,7 @@ const filteredGroups = computed(() => {
   return projectGroups.filter(g => g.tags.includes(activeTab.value))
 })
 
-onMounted(() => {
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add("visible") })
-  }, { threshold: 0.12 })
-  document.querySelectorAll(".reveal:not(.visible)").forEach(el => observer.observe(el))
-})
+onMounted(() => observe())
 </script>
 
 <style scoped>

@@ -16,7 +16,7 @@ export const INTERESTS = [
   { id: "fishing", icon: "🎣", title: "钓鱼", desc: "享受水边的宁静与等待的乐趣。钓鱼让我学会耐心，也让我有更多时间思考和放空。" },
   { id: "baking", icon: "🍞", title: "烘焙", desc: "从称量到出炉，烘焙是一场精确又治愈的创作。面包的香气就是最好的成就感。" },
   { id: "crochet", icon: "🧶", title: "钩针", desc: "一针一线，把毛线变成温暖的织物。钩针让我在手作的世界里找到另一种创造性表达。" },
-  { id: "calisthenics", icon: "🏋", title: "街健", desc: "自重训练，打造身体的最佳方式。引体向上、体操环，每一次吐纳都是前进的一步。" },
+  { id: "calisthenics", icon: "🏋️", title: "街健", desc: "自重训练，打造身体的最佳方式。引体向上、体操环，每一次吐纳都是前进的一步。" },
   { id: "reading", icon: "📖", title: "阅读", desc: "二十多个英语原版书系列，从 My Weird School 到 Agatha Christie，阅读是看世界的方式。" }
 ]
 
@@ -84,10 +84,3 @@ export function formatDate(ts) {
   return d.getFullYear() + "/" + (d.getMonth() + 1) + "/" + d.getDate()
 }
 
-export function formatRelative(ts) {
-  const d = new Date(ts), now = new Date(), diff = now - d
-  if (diff < 60000) return "刚刚"
-  if (diff < 3600000) return Math.floor(diff / 60000) + "分钟前"
-  if (diff < 86400000) return Math.floor(diff / 86400000) + "天前"
-  return formatDate(ts)
-}

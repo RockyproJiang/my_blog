@@ -249,4 +249,7 @@ const server = http.createServer((req, res) => {
 server.listen(PORT, HOST, () => {
   console.log(`[blog-api] listening on http://${HOST}:${PORT}`)
   console.log(`[blog-api] db = ${DB_PATH}`)
+  if (!process.env.ADMIN_PASSWORD) {
+    console.warn("[blog-api] 警告：未设置 ADMIN_PASSWORD 环境变量，正在使用源码内置默认密码。公网部署前请务必修改！")
+  }
 })

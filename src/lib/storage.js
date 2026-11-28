@@ -1,58 +1,10 @@
 /**
- * 本地存储工具
- * ==============
- * localStorage 每个源通常只有约 5MB 配额，而手机原图经 base64 编码后会膨胀
- * 约 1.37 倍（一张 4MB 原图 → 5.5MB 字符串）。直接 setItem 会抛
- * QuotaExceededError，且抛出点此前没有任何捕获与提示，表现就是"点了保存没反应"。
- *
- * 这里提供两件事：
- *   1. compressImage() —— 上传时用 canvas 压到长边 1600、JPEG q0.82 再转 dataURL；
- *   2. safeSetItem()   —— setItem 包 try/catch，配额不足时抛出可读的 StorageQuotaError，
- *                        由调用方提示用户，而不是静默丢数据。
+ * 浏览器端本地工具
+ * ================
+ * 早期编辑内容存放在 localStorage 时，这里有配额检测与安全读写封装。
+ * 内容已迁移到服务器 SQLite（见 server/），目前仅保留 Admin 页
+ * 上传封面图时的图片压缩功能。
  */
-
-/** 配额/存储相关错误的统一类型，便于调用方区分 */
-export class StorageQuotaError extends Error {
-  constructor(message) {
-    super(message)
-    this.name = "StorageQuotaError"
-  }
-}
-
-/** 写入 localStorage，失败时抛出带中文提示的 StorageQuotaError */
-export function safeSetItem(key, value) {
-  try {
-    localStorage.setItem(key, value)
-    return true
-  } catch (err) {
-    const isQuota =
-      err &&
-      (err.name === "QuotaExceededError" ||
-        err.name === "NS_ERROR_DOM_QUOTA_REACHED" ||
-        err.code === 22 ||
-        err.code === 1014)
-    if (isQuota) {
-      const mb = (value.length / 1024 / 1024).toFixed(1)
-      throw new StorageQuotaError(
-        `浏览器本地存储空间不足（本次要写入约 ${mb}MB，上限约 5MB）。` +
-          `请删除一些旧图片后再试，或改用更小的图片。`
-      )
-    }
-    throw err
-  }
-}
-
-/** 读取 localStorage 并 JSON 解析，失败返回兜底值 */
-export function safeGetJSON(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key)
-    if (!raw) return fallback
-    const v = JSON.parse(raw)
-    return v == null ? fallback : v
-  } catch {
-    return fallback
-  }
-}
 
 /**
  * 把用户选中的图片压缩成 dataURL。
@@ -108,19 +60,4 @@ export function compressImage(file, opts = {}) {
 
     img.src = url
   })
-}
-
-/** 统计当前源已占用的 localStorage 字节数（近似） */
-export function localStorageUsage() {
-  let bytes = 0
-  try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i)
-      const v = localStorage.getItem(k) || ""
-      bytes += (k.length + v.length) * 2 // UTF-16
-    }
-  } catch {
-    /* 忽略 */
-  }
-  return bytes
 }

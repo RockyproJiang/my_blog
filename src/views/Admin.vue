@@ -58,9 +58,7 @@
           <div class="admin-panel__section card">
             <h4>统计数据</h4>
             <div class="admin-panel__row">
-              <label>语言/框架 <input v-model="aboutForm.statLang" class="admin-panel__input" /></label>
               <label>开源项目 <input v-model="aboutForm.statProjects" class="admin-panel__input" /></label>
-              <label>阅读系列 <input v-model="aboutForm.statBooks" class="admin-panel__input" /></label>
             </div>
           </div>
 
@@ -235,8 +233,6 @@ const loginPass = ref("")
 const loginError = ref("")
 const loginBusy = ref(false)
 const aboutSaved = ref(false)
-const newPassword = ref("")
-const pwdMsg = ref("")
 const showcaseSaved = ref(false)
 const saveBusy = ref(false)
 
@@ -406,7 +402,7 @@ async function resetSitesDefault() {
 const aboutForm = reactive({
   bio1: "", bio2: "",
   wechat: "", phone: "", email: "",
-  statLang: "", statProjects: "", statBooks: "",
+  statProjects: "",
   awardsRaw: "", certsRaw: ""
 })
 
@@ -428,7 +424,7 @@ async function saveAbout() {
 const interestKeys = ["fishing", "baking", "crochet", "calisthenics", "reading"]
 const interestLabels = {
   fishing: "🎣 钓鱼", baking: "🍞 烘焙",
-  crochet: "🧶 钩针", calisthenics: "🏋 街健",
+  crochet: "🧶 钩针", calisthenics: "🏋️ 街健",
   reading: "📖 阅读"
 }
 
@@ -515,11 +511,6 @@ async function removeInterestPost(key, postId) {
 }
 
 /* ---------- 设置 ---------- */
-function changePassword() {
-  pwdMsg.value = "服务器模式下密码由部署环境变量 ADMIN_PASSWORD 管理，请在服务器修改后重启服务。"
-  newPassword.value = ""
-}
-
 function fmtDate(ts) {
   const d = new Date(ts)
   return d.getFullYear() + "/" + (d.getMonth() + 1) + "/" + d.getDate()

@@ -55,22 +55,29 @@
       </div>
     </section>
 
-    <div v-if="lightboxImage" class="lightbox" @click="lightboxImage = null">
-      <img :src="lightboxImage" class="lightbox__img" @click.stop />
+    <div v-if="lightboxImage" class="lightbox" role="dialog" aria-modal="true" aria-label="图片查看" @click="closeLightbox">
+      <img :src="lightboxImage" class="lightbox__img" @click.stop alt="放大查看" />
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, watch } from "vue"
+import { ref, reactive, onMounted, onBeforeUnmount, watch } from "vue"
 import { INTERESTS, getPosts, formatDate } from "../lib/interests.js"
 import { store } from "../lib/content.js"
+import { useReveal } from "../lib/useReveal.js"
 
 const interests = INTERESTS
 const social = { douyin: "https://www.douyin.com/user/self?from_tab_name=main" }
 
 const lightboxImage = ref(null)
 function viewImage(src) { lightboxImage.value = src }
+function closeLightbox() { lightboxImage.value = null }
+function onKeydown(e) { if (e.key === "Escape") closeLightbox() }
+onMounted(() => window.addEventListener("keydown", onKeydown))
+onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown))
+
+const { observe } = useReveal()
 
 const posts = reactive({})
 function refreshPosts() {
@@ -80,10 +87,7 @@ function refreshPosts() {
 watch(() => store.updatedAt, refreshPosts)
 onMounted(() => {
   refreshPosts()
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add("visible") })
-  }, { threshold: 0.08 })
-  document.querySelectorAll(".reveal:not(.visible)").forEach(el => observer.observe(el))
+  observe()
 })
 </script>
 

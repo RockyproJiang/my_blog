@@ -1,5 +1,18 @@
 <template>
   <div class="page">
+    <!-- 个人导览 -->
+    <section class="home-intro">
+      <div class="container home-intro__inner reveal">
+        <p class="home-intro__hi">你好，我是</p>
+        <h1 class="home-intro__name">江乐瑜 <span class="home-intro__name-en">Rocky Jiang</span></h1>
+        <p class="home-intro__tagline">金融科技专业学生 · 自学开发者 —— 这里收录我的项目作品、兴趣爱好与成长记录。</p>
+        <div class="home-intro__cta">
+          <router-link to="/projects" class="btn btn-primary">看看我的项目</router-link>
+          <router-link to="/about" class="btn btn-outline">关于我</router-link>
+        </div>
+      </div>
+    </section>
+
     <!-- 首页直入：发布的网站选择 -->
     <section id="live-sites" class="sites-hero">
       <div class="container">
@@ -35,21 +48,27 @@
 import { onMounted, ref, watch } from "vue"
 import { loadSites, siteImage } from "../lib/showcase.js"
 import { store } from "../lib/content.js"
+import { useReveal } from "../lib/useReveal.js"
+
+const { observe } = useReveal()
 
 // 发布的网站（/admin 后台可自定义标题、网址与配图，存服务器）
 const sites = ref(loadSites())
 watch(() => store.data["site_showcase_v1"], () => { sites.value = loadSites() })
 const prettyUrl = (u) => (u || "").replace(/^https?:\/\//, "").replace(/\/$/, "")
 
-onMounted(() => {
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add("visible") })
-  }, { threshold: 0.12 })
-  document.querySelectorAll(".reveal:not(.visible)").forEach(el => observer.observe(el))
-})
+onMounted(() => observe())
 </script>
 
 <style scoped>
+/* 个人导览 */
+.home-intro { padding: 88px 0 60px; text-align: center; }
+.home-intro__hi { font-size: 0.78rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--color-text-light); margin-bottom: 12px; }
+.home-intro__name { font-family: var(--font-serif); font-size: 2.9rem; font-weight: 700; color: var(--color-text); letter-spacing: 0.02em; line-height: 1.15; }
+.home-intro__name-en { font-size: 1.15rem; font-weight: 500; color: var(--color-text-muted); letter-spacing: 0.06em; margin-left: 10px; }
+.home-intro__tagline { margin: 16px auto 0; max-width: 520px; font-size: 0.92rem; color: var(--color-text-muted); line-height: 1.85; font-family: var(--font-cn); }
+.home-intro__cta { margin-top: 28px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
 .sites-hero {
   position: relative;
   padding: 72px 0 78px;
@@ -89,6 +108,8 @@ onMounted(() => {
 @media (max-width: 700px) { .sites__grid { grid-template-columns: 1fr; } }
 
 @media (max-width: 768px) {
+  .home-intro { padding: 56px 0 40px; }
+  .home-intro__name { font-size: 2.1rem; }
   .sites-hero { padding: 44px 0 52px; }
   .sites-hero__title { font-size: 2rem; }
   }
