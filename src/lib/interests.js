@@ -74,6 +74,33 @@ export async function deletePost(id, postId) {
   return posts
 }
 
+/** 更新一条已有内容（编辑文字 / 图片 / 日期）并写入服务器 */
+export async function updatePost(id, postId, patch) {
+  const posts = getPosts(id).map((p) =>
+    p.id === postId
+      ? {
+          ...p,
+          text: typeof patch.text === "string" ? patch.text : p.text,
+          images: Array.isArray(patch.images) ? patch.images : p.images,
+          displayDate: patch.displayDate === undefined ? p.displayDate : patch.displayDate,
+        }
+      : p,
+  )
+  await saveKey(sk(id), posts)
+  return posts
+}
+
+/** 调整一条内容的顺序（前台按数组顺序展示） */
+export async function movePost(id, postId, dir) {
+  const posts = getPosts(id).slice()
+  const i = posts.findIndex((p) => p.id === postId)
+  const j = i + dir
+  if (i < 0 || j < 0 || j >= posts.length) return posts
+  ;[posts[i], posts[j]] = [posts[j], posts[i]]
+  await saveKey(sk(id), posts)
+  return posts
+}
+
 /* 供响应式页面使用 */
 export function usePosts(id) {
   return ref(getPosts(id))

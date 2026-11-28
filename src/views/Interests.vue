@@ -9,7 +9,8 @@
         </div>
 
         <!-- 单页整合：每个兴趣一个板块（后台维护，前台只读展示） -->
-        <div v-for="item in interests" :key="item.id" :id="'interest-' + item.id" class="interest-section card">
+        <div v-for="(item, i) in interests" :key="item.id" :id="'interest-' + item.id"
+             class="interest-section card reveal" :class="'reveal-delay-' + Math.min(i + 1, 5)">
           <div class="interest-section__header">
             <span class="interest-section__icon">{{ item.icon }}</span>
             <div>
@@ -92,30 +93,49 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.interest-section { padding: 26px 30px 24px; margin-bottom: 26px; scroll-margin-top: 80px; }
+.interest-section { padding: 26px 30px 24px; margin-bottom: 26px; scroll-margin-top: 130px; }
 .interest-section__header { display: flex; align-items: center; gap: 16px; padding-bottom: 18px; margin-bottom: 20px; border-bottom: 1px solid var(--color-border); }
-.interest-section__icon { font-size: 2.2rem; flex-shrink: 0; }
+.interest-section__icon {
+  font-size: 1.9rem; flex-shrink: 0;
+  width: 56px; height: 56px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--color-accent-soft); border: 1px solid var(--color-accent-subtle);
+}
 .interest-section__name { font-family: var(--font-serif); font-size: 1.4rem; font-weight: 700; color: var(--color-text); letter-spacing: .05em; }
 .interest-section__desc { color: var(--color-text-muted); font-size: .88rem; font-family: var(--font-cn); }
-.interest-section__count { margin-left: auto; font-size: .78rem; color: var(--color-text-light); }
+.interest-section__count {
+  margin-left: auto; font-size: .74rem; color: var(--color-accent); white-space: nowrap;
+  background: var(--color-accent-soft); border: 1px solid var(--color-accent-subtle);
+  border-radius: 20px; padding: 3px 12px;
+}
 
 /* 内容卡片网格 */
 .entry-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
 .entry { padding: 0; overflow: hidden; display: flex; flex-direction: column; transition: var(--transition-soft); }
-.entry:hover { transform: translateY(-2px); box-shadow: var(--color-shadow-md); }
-.entry__imgs { display: grid; gap: 3px; }
+.entry:hover { transform: translateY(-3px); box-shadow: var(--color-shadow-md); }
+.entry__imgs { display: grid; gap: 3px; overflow: hidden; }
 .entry__imgs--1 { grid-template-columns: 1fr; }
 .entry__imgs--2, .entry__imgs--3 { grid-template-columns: 1fr 1fr; }
-.entry__img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; cursor: pointer; display: block; }
+.entry__img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; cursor: pointer; display: block; transition: transform 0.45s var(--ease-out); }
+.entry:hover .entry__img { transform: scale(1.05); }
 .entry__body { padding: 12px 15px 14px; }
 .entry__date { display: inline-block; font-size: .68rem; color: var(--color-text-light); background: var(--color-bg-alt); border-radius: 4px; padding: 2px 8px; margin-bottom: 8px; }
 .entry__text { font-size: .86rem; line-height: 1.8; color: var(--color-text-muted); white-space: pre-wrap; font-family: var(--font-cn); }
 
-.entry-empty { text-align: center; padding: 40px 20px; color: var(--color-text-light); }
-.entry-empty__icon { font-size: 2.4rem; display: block; margin-bottom: 10px; }
+.entry-empty {
+  text-align: center; padding: 44px 20px; color: var(--color-text-light);
+  border: 1px dashed var(--color-border-hover); border-radius: var(--radius-md);
+}
+.entry-empty__icon { font-size: 2.4rem; display: block; margin-bottom: 10px; opacity: .8; }
 .entry-empty p { font-size: .88rem; }
 
-.interest-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 16px 22px; margin-bottom: 26px; }
+/* 快速跳转：吸顶胶囊 */
+.interest-nav {
+  position: sticky; top: calc(var(--nav-height) + 14px); z-index: 40;
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 12px 18px; margin-bottom: 30px;
+  background: rgba(255, 253, 246, 0.92); backdrop-filter: blur(6px);
+}
 .interest-nav__title { font-size: .8rem; color: var(--color-text-light); margin-right: 4px; }
 .interest-nav__link {
   font-size: .82rem; color: var(--color-text-muted); text-decoration: none;

@@ -63,9 +63,31 @@
           </div>
 
           <div class="admin-panel__section card">
-            <h4>比赛获奖（JSON 格式，每行一条）</h4>
-            <p class="admin-panel__hint">格式：项目名,奖项,比赛名称</p>
-            <textarea v-model="aboutForm.awardsRaw" rows="4" class="admin-panel__input" placeholder="慧食图谱,二等奖,潮头杯"></textarea>
+            <h4>获奖荣誉（可附证书图片）</h4>
+            <p class="admin-panel__hint">每项一行：项目名 / 奖项 / 比赛名称，并可为该项上传一张证书图片；前台「个人」页会展示，点击图片可放大查看。</p>
+            <div v-for="(a, i) in aboutForm.awardsList" :key="i" class="award-editor">
+              <div class="award-editor__fields">
+                <label>项目名 <input v-model="a.project" class="admin-panel__input" placeholder="慧食图谱" /></label>
+                <label>奖项 <input v-model="a.prize" class="admin-panel__input" placeholder="二等奖" /></label>
+                <label>比赛名称 <input v-model="a.contest" class="admin-panel__input" placeholder="潮头杯" /></label>
+              </div>
+              <div class="award-editor__imgrow">
+                <img v-if="a.img" :src="a.img" class="award-editor__thumb" :alt="(a.project || '奖项') + ' 证书图片'" />
+                <div class="award-editor__ops">
+                  <label class="btn btn-ghost admin-panel__upload">
+                    {{ a.img ? "更换证书图片" : "上传证书图片" }}
+                    <input type="file" accept="image/*" hidden @change="onAwardImagePicked($event, a)" />
+                  </label>
+                  <button v-if="a.img" type="button" class="admin-panel__btn-sm" @click="a.img = ''">清除图片</button>
+                </div>
+                <div class="award-editor__ord">
+                  <button type="button" class="admin-panel__btn-sm" :disabled="i === 0" @click="moveAward(i, -1)" title="上移">↑</button>
+                  <button type="button" class="admin-panel__btn-sm" :disabled="i === aboutForm.awardsList.length - 1" @click="moveAward(i, 1)" title="下移">↓</button>
+                  <button type="button" class="admin-panel__del" @click="aboutForm.awardsList.splice(i, 1)">删除</button>
+                </div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-ghost" @click="addAward">＋ 添加奖项</button>
           </div>
 
           <div class="admin-panel__section card">
@@ -125,14 +147,21 @@
           <!-- 兴趣切换 -->
           <div class="interest-tabs">
             <button v-for="ik in interestKeys" :key="ik" class="interest-tab"
-              :class="{ active: activeInterest === ik }" @click="activeInterest = ik">
+              :class="{ active: activeInterest === ik }" @click="selectInterest(ik)">
               {{ interestLabels[ik] }}
             </button>
           </div>
 
-          <!-- 添加内容 -->
+          <!-- 添加 / 编辑内容 -->
           <div class="admin-panel__section card">
-            <h4>＋ 添加内容到「{{ interestLabels[activeInterest] }}」</h4>
+            <h4 v-if="!editingPostId">＋ 添加内容到「{{ interestLabels[activeInterest] }}」</h4>
+            <template v-else>
+              <h4>✎ 正在编辑「{{ interestLabels[activeInterest] }}」中的一条</h4>
+              <div class="admin-panel__editbar">
+                <span>修改文字、图片或日期后点「保存修改」</span>
+                <button type="button" class="admin-panel__btn-sm" @click="cancelEditPost">取消编辑</button>
+              </div>
+            </template>
             <textarea v-model="newText" rows="3" class="admin-panel__input" placeholder="写点什么……（可空，纯图片也可以）"></textarea>
             <div v-if="newImages.length" class="admin-panel__previews">
               <div v-for="(img, i) in newImages" :key="i" class="admin-panel__preview">
@@ -149,20 +178,23 @@
                 日期 <input v-model="newDate" type="date" class="admin-panel__input admin-panel__date" />
               </label>
               <button @click="submitInterestPost" class="btn btn-primary"
-                :disabled="uploadBusy || (!newText.trim() && !newImages.length)">保存并发布</button>
+                :disabled="uploadBusy || (!newText.trim() && !newImages.length)">{{ editingPostId ? "保存修改" : "保存并发布" }}</button>
             </div>
             <p v-if="uploadMsg" class="admin-panel__upload-msg" :class="{ 'is-error': uploadIsError }">{{ uploadMsg }}</p>
-            <p class="admin-panel__hint">图片会自动压缩到长边 1600px 后上传到服务器；内容对所有设备可见，换设备或清缓存都不会丢。单次内容建议不超过 10 张图。</p>
+            <p class="admin-panel__hint">图片会自动压缩到长边 1600px 后上传到服务器；内容对所有设备可见，换设备或清缓存都不会丢。单次内容建议不超过 10 张图。已有内容可以点「编辑」修改，或用 ↑ ↓ 调整顺序。</p>
           </div>
 
           <!-- 已有内容列表 -->
           <div class="admin-panel__section card">
             <h4>已有内容 <span class="admin-panel__count">({{ currentPosts.length }} 条)</span></h4>
             <div v-if="!currentPosts.length" class="admin-panel__empty">暂无内容，用上面的表单添加第一条</div>
-            <div v-for="post in currentPosts" :key="post.id" class="admin-panel__post">
+            <div v-for="(post, pi) in currentPosts" :key="post.id" class="admin-panel__post">
               <span class="admin-panel__post-date">{{ post.displayDate || fmtDate(post.timestamp) }}</span>
               <span v-if="post.images?.length" class="admin-panel__post-count">🖼 {{ post.images.length }}图</span>
               <span class="admin-panel__post-preview">{{ (post.text || '(无文字)').substring(0, 50) }}</span>
+              <button @click="startEditPost(post)" class="admin-panel__btn-sm">编辑</button>
+              <button @click="moveInterestPost(activeInterest, post.id, -1)" :disabled="pi === 0" class="admin-panel__btn-sm" title="上移">↑</button>
+              <button @click="moveInterestPost(activeInterest, post.id, 1)" :disabled="pi === currentPosts.length - 1" class="admin-panel__btn-sm" title="下移">↓</button>
               <button @click="removeInterestPost(activeInterest, post.id)" class="admin-panel__del">删除</button>
             </div>
           </div>
@@ -221,7 +253,7 @@
 <script setup>
 import { ref, reactive, onMounted, computed } from "vue"
 import { loadSites, saveSites, resetSites, siteImage } from "../lib/showcase.js"
-import { getPosts as getPostsLib, addPost as addPostLib, deletePost as deletePostLib } from "../lib/interests.js"
+import { getPosts as getPostsLib, addPost as addPostLib, deletePost as deletePostLib, updatePost as updatePostLib, movePost as movePostLib } from "../lib/interests.js"
 import { compressImage } from "../lib/storage.js"
 import { store, ensureLoaded, saveKey, getKey, collectLegacyData, migrateFromLocal, serverHasContent } from "../lib/content.js"
 import { login as apiLogin, getToken, setToken, isLoggedIn } from "../lib/api.js"
@@ -344,11 +376,50 @@ async function runMigrate() {
 function refreshFromStore() {
   // 关于我
   const about = getKey("site_about")
-  if (about && typeof about === "object") Object.assign(aboutForm, about)
+  if (about && typeof about === "object") {
+    Object.assign(aboutForm, about)
+    aboutForm.awardsList = normalizeAwards(about)
+  }
   // 网站展示
   showcaseForm.value = loadSites()
   // 兴趣内容
   interestPosts.value = Object.fromEntries(interestKeys.map((k) => [k, getPostsLib(k)]))
+  // 奖项/证书：服务器无数据时预填默认，便于直接编辑
+  ensureAboutDefaults()
+}
+
+/** 奖项：优先用结构化 awardsList；旧版只有 awardsRaw 文本时按行转换 */
+function normalizeAwards(about) {
+  if (Array.isArray(about.awardsList)) {
+    return about.awardsList.map((a) => ({
+      project: String(a.project || ""), prize: String(a.prize || ""), contest: String(a.contest || ""), img: String(a.img || ""),
+    }))
+  }
+  return (about.awardsRaw || "").split("\n").map((l) => l.trim()).filter(Boolean)
+    .map((l) => { const [project, prize, contest] = l.split(",").map((s) => s.trim()); return { project: project || "", prize: prize || "", contest: contest || "", img: "" } })
+}
+
+/** 把结构化奖项还原成旧版文本（兼容旧前端与迁移） */
+function awardsToRaw(list) {
+  return list.map((a) => [a.project, a.prize, a.contest].filter(Boolean).join(",")).filter(Boolean).join("\n")
+}
+
+/* 后台未填写过时，预填一份与前台默认一致的奖项/证书，方便直接编辑与配图 */
+const DEFAULT_AWARDS = [
+  { project: "", prize: "省级二等奖", contest: "2026 中国国际大学生创新大赛", img: "" },
+  { project: "", prize: "三等奖", contest: "北京大学生创新创业大赛", img: "" },
+  { project: "", prize: "三等奖", contest: "2026 全国大学生英语竞赛（NECCS）", img: "" },
+  { project: "", prize: "校级二等奖", contest: "第三届“潮头杯”创新创业大赛", img: "" },
+  { project: "", prize: "三等奖", contest: "2026 年挑战杯", img: "" },
+  { project: "", prize: "校级一等奖", contest: "2026 年暑期社会实践", img: "" },
+]
+const DEFAULT_CERTS_RAW = "大学英语六级（CET-6）,538 分\n全国计算机等级考试二级,MS Office + Python 程序设计"
+
+function ensureAboutDefaults() {
+  if (!aboutForm.awardsList.length && !aboutForm.awardsRaw) {
+    aboutForm.awardsList = DEFAULT_AWARDS.map((a) => ({ ...a }))
+  }
+  if (!aboutForm.certsRaw) aboutForm.certsRaw = DEFAULT_CERTS_RAW
 }
 
 /* ---------- 网站展示 ---------- */
@@ -403,14 +474,15 @@ const aboutForm = reactive({
   bio1: "", bio2: "",
   wechat: "", phone: "", email: "",
   statProjects: "",
-  awardsRaw: "", certsRaw: ""
+  awardsList: [],
+  certsRaw: ""
 })
 
 async function saveAbout() {
   if (saveBusy.value) return
   saveBusy.value = true
   try {
-    await saveKey("site_about", { ...aboutForm })
+    await saveKey("site_about", { ...aboutForm, awardsRaw: awardsToRaw(aboutForm.awardsList) })
     aboutSaved.value = true
     setTimeout(() => { aboutSaved.value = false }, 2000)
   } catch (err) {
@@ -418,6 +490,25 @@ async function saveAbout() {
   } finally {
     saveBusy.value = false
   }
+}
+
+/* ---------- 奖项编辑（结构化 + 证书图片） ---------- */
+function addAward() {
+  aboutForm.awardsList.push({ project: "", prize: "", contest: "", img: "" })
+}
+function moveAward(i, dir) {
+  const j = i + dir
+  const list = aboutForm.awardsList
+  if (j < 0 || j >= list.length) return
+  ;[list[i], list[j]] = [list[j], list[i]]
+}
+function onAwardImagePicked(e, award) {
+  const f = e.target.files?.[0]
+  if (!f) return
+  e.target.value = ""
+  compressImage(f, { maxEdge: 1600, quality: 0.85 })
+    .then((dataUrl) => { award.img = dataUrl })
+    .catch((err) => setUploadMsg("证书图片处理失败：" + (err?.message || err), true))
 }
 
 /* ---------- 兴趣内容 ---------- */
@@ -484,14 +575,51 @@ async function submitInterestPost() {
     displayDate: newDate.value || null,
   }
   try {
-    interestPosts.value[activeInterest.value] = await addPostLib(activeInterest.value, payload)
-    clearComposer()
-    setUploadMsg("✔ 已发布，其他设备刷新即可看到")
+    if (editingPostId.value) {
+      interestPosts.value[activeInterest.value] =
+        await updatePostLib(activeInterest.value, editingPostId.value, payload)
+      cancelEditPost()
+      setUploadMsg("✔ 已保存修改")
+    } else {
+      interestPosts.value[activeInterest.value] = await addPostLib(activeInterest.value, payload)
+      clearComposer()
+      setUploadMsg("✔ 已发布，其他设备刷新即可看到")
+    }
   } catch (err) {
-    setUploadMsg("发布失败：" + (err?.message || err), true)
+    const prefix = editingPostId.value ? "保存失败：" : "发布失败："
+    setUploadMsg(prefix + (err?.message || err), true)
   } finally {
     uploadBusy.value = false
   }
+}
+
+/* ---------- 兴趣内容：编辑 / 排序 ---------- */
+const editingPostId = ref(null)
+
+function startEditPost(post) {
+  editingPostId.value = post.id
+  newText.value = post.text || ""
+  newImages.value = [...(post.images || [])]
+  newDate.value = post.displayDate || new Date().toISOString().split("T")[0]
+  window.scrollTo({ top: 0, behavior: "smooth" })
+}
+
+function cancelEditPost() {
+  editingPostId.value = null
+  clearComposer()
+}
+
+async function moveInterestPost(key, postId, dir) {
+  try {
+    interestPosts.value[key] = await movePostLib(key, postId, dir)
+  } catch (err) {
+    setUploadMsg("调整顺序失败：" + (err?.message || err), true)
+  }
+}
+
+function selectInterest(ik) {
+  activeInterest.value = ik
+  if (editingPostId.value) cancelEditPost()
 }
 
 function clearComposer() {
@@ -595,6 +723,24 @@ function fmtDate(ts) {
 .admin-panel__date-label { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--color-text-muted); flex: none; }
 .admin-panel__date { width: 160px !important; margin-bottom: 0 !important; }
 .admin-panel__post-count { font-size: 0.75rem; color: var(--color-accent); white-space: nowrap; }
+.admin-panel__post .admin-panel__btn-sm { flex: none; }
+
+/* 编辑提示条 */
+.admin-panel__editbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 8px 12px; margin-bottom: 14px;
+  background: var(--color-accent-soft); border: 1px solid var(--color-accent-subtle);
+  border-radius: var(--radius-sm); font-size: 0.8rem; color: var(--color-accent);
+}
+
+/* 奖项结构化编辑器 */
+.award-editor { padding: 14px 16px; margin-bottom: 12px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg); }
+.award-editor__fields { display: flex; gap: 12px; flex-wrap: wrap; }
+.award-editor__fields label { flex: 1; min-width: 160px; display: flex; flex-direction: column; gap: 5px; font-size: 0.8rem; color: var(--color-text-muted); }
+.award-editor__imgrow { display: flex; align-items: center; gap: 14px; margin-top: 12px; flex-wrap: wrap; }
+.award-editor__thumb { width: 96px; height: 64px; object-fit: cover; border-radius: 6px; border: 1px solid var(--color-border); cursor: pointer; }
+.award-editor__ops { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.award-editor__ord { margin-left: auto; display: flex; align-items: center; gap: 6px; }
 
 @media (max-width: 768px) {
   .admin-dash__header { flex-direction: column; gap: 12px; align-items: flex-start; }

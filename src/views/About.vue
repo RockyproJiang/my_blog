@@ -17,6 +17,7 @@
             <div class="about-hero__frame">
               <img src="https://github.com/RockyproJiang.png" alt="Rocky Jiang" class="about-hero__avatar" />
             </div>
+            <div class="about-hero__seal" aria-hidden="true"><span>乐</span><span>瑜</span></div>
           </div>
         </div>
       </div>
@@ -51,6 +52,7 @@
         <div class="section-header section-header--compact reveal">
           <span class="section-label">Education</span>
           <h2 class="section-title">教育背景</h2>
+          <span class="section-header__no" aria-hidden="true">01</span>
         </div>
         <div class="entry-list">
           <article class="entry reveal">
@@ -74,6 +76,7 @@
         <div class="section-header section-header--compact reveal">
           <span class="section-label">Honors</span>
           <h2 class="section-title">获奖荣誉 &amp; 证书</h2>
+          <span class="section-header__no" aria-hidden="true">02</span>
         </div>
         <div class="honors-card card reveal reveal-delay-1">
           <div class="honors-card__grid">
@@ -84,8 +87,15 @@
                 <span class="honors-card__title">{{ h.title }}</span>
                 <span class="honors-card__detail">{{ h.detail }}</span>
               </div>
+              <button v-if="h.img" type="button" class="honors-card__thumbwrap" @click="viewCert(h.img)" :aria-label="h.title + ' 证书图片，点击放大'">
+                <img :src="h.img" class="honors-card__thumb" :alt="h.title + ' 证书'" loading="lazy" />
+                <span class="honors-card__zoom">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg>
+                </span>
+              </button>
             </div>
           </div>
+          <p v-if="hasCertImages" class="honors-card__hint">点击缩略图可查看证书大图</p>
         </div>
       </div>
     </section>
@@ -96,6 +106,7 @@
         <div class="section-header section-header--compact reveal">
           <span class="section-label">Projects</span>
           <h2 class="section-title">项目实践</h2>
+          <span class="section-header__no" aria-hidden="true">03</span>
           <p class="section-subtitle">从桌面工具到全栈 Web 服务，从数据采集到 AI 应用——每个项目都是一次自学成果的落地。</p>
         </div>
         <div class="entry-list">
@@ -125,6 +136,7 @@
         <div class="section-header section-header--compact reveal">
           <span class="section-label">Experience</span>
           <h2 class="section-title">实践经历</h2>
+          <span class="section-header__no" aria-hidden="true">04</span>
         </div>
         <div class="entry-list">
           <article class="entry reveal">
@@ -147,6 +159,7 @@
         <div class="section-header section-header--compact reveal">
           <span class="section-label">Skills</span>
           <h2 class="section-title">技术栈 &amp; AI 工程化</h2>
+          <span class="section-header__no" aria-hidden="true">05</span>
         </div>
         <div class="stack-grid">
           <div v-for="(card, i) in stackCards" :key="card.title" class="stack-card card reveal" :class="'reveal-delay-' + (i + 1)">
@@ -168,6 +181,7 @@
         <div class="section-header section-header--compact reveal">
           <span class="section-label">Character</span>
           <h2 class="section-title">综合素质</h2>
+          <span class="section-header__no" aria-hidden="true">06</span>
         </div>
         <div class="entry-list">
           <article v-for="q in qualities" :key="q.label" class="entry entry--tight reveal">
@@ -197,6 +211,7 @@
         <div class="section-header section-header--compact reveal">
           <span class="section-label">Connect</span>
           <h2 class="section-title">联系我</h2>
+          <span class="section-header__no" aria-hidden="true">07</span>
         </div>
         <div class="contact-row reveal">
           <div class="contact-row__main">
@@ -253,11 +268,16 @@
         </div>
       </div>
     </section>
+
+    <!-- 证书大图 -->
+    <div v-if="lightboxImage" class="lightbox" role="dialog" aria-modal="true" aria-label="证书图片查看" @click="closeLightbox">
+      <img :src="lightboxImage" class="lightbox__img" @click.stop alt="证书大图" />
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, watch } from "vue"
+import { ref, computed, onMounted, onBeforeUnmount, watch } from "vue"
 import { store, getKey } from "../lib/content.js"
 import { useReveal } from "../lib/useReveal.js"
 
@@ -389,6 +409,7 @@ const defaultHonors = [
   { icon: "🏆", kind: "award", title: "2026 年暑期社会实践", detail: "校级一等奖" },
 ]
 const honors = ref(defaultHonors)
+const hasCertImages = computed(() => honors.value.some((h) => h.img))
 
 const contacts = ref([
   { icon: "✉", label: "Email", value: "13146617300@163.com", href: "mailto:13146617300@163.com" },
@@ -411,10 +432,17 @@ function applySavedAbout() {
     if (d.phone) contacts.value = contacts.value.map(c => (c.label === "电话" || c.label === "Phone") ? { ...c, value: d.phone, href: "tel:" + d.phone } : c)
     if (d.wechat) contacts.value = contacts.value.map(c => (c.label === "微信" || c.label === "WeChat") ? { ...c, value: d.wechat } : c)
     if (d.statProjects) stats.value = stats.value.map(s => s.label === "开源项目" ? { ...s, number: d.statProjects } : s)
-    // 获奖与证书：每行一条 "项目名,奖项,比赛名称" / "证书名称,组织"
-    const awards = (d.awardsRaw || "").split("\n").map(l => l.trim()).filter(Boolean)
-      .map(l => { const [title, prize, contest] = l.split(",").map(s => s.trim()); return { icon: "🏆", kind: "award", title: title || "", detail: [prize, contest].filter(Boolean).join(" · ") } })
-      .filter(h => h.title)
+    // 获奖与证书：优先结构化奖项（可带证书图片），旧版按文本行解析
+    const awards = Array.isArray(d.awardsList)
+      ? d.awardsList.map((a) => ({
+          icon: "🏆", kind: "award",
+          title: String(a.project || a.contest || ""),
+          detail: [a.prize, a.project ? a.contest : ""].filter(Boolean).join(" · "),
+          img: String(a.img || ""),
+        })).filter((h) => h.title)
+      : (d.awardsRaw || "").split("\n").map(l => l.trim()).filter(Boolean)
+        .map(l => { const [title, prize, contest] = l.split(",").map(s => s.trim()); return { icon: "🏆", kind: "award", title: title || "", detail: [prize, contest].filter(Boolean).join(" · ") } })
+        .filter(h => h.title)
     const certs = (d.certsRaw || "").split("\n").map(l => l.trim()).filter(Boolean)
       .map(l => { const [title, org] = l.split(",").map(s => s.trim()); return { icon: "✔", kind: "cert", title: title || "", detail: org || "" } })
       .filter(h => h.title)
@@ -454,6 +482,14 @@ const repos = [
 
 const { observe } = useReveal()
 onMounted(() => observe())
+
+/* 证书大图灯箱 */
+const lightboxImage = ref(null)
+function viewCert(src) { lightboxImage.value = src }
+function closeLightbox() { lightboxImage.value = null }
+function onKeydown(e) { if (e.key === "Escape") closeLightbox() }
+onMounted(() => window.addEventListener("keydown", onKeydown))
+onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown))
 </script>
 
 <style scoped>
@@ -475,7 +511,17 @@ onMounted(() => observe())
 .about-hero__greeting { font-size: 0.78rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--color-text-light); margin-bottom: 14px; display: block; }
 .about-hero__name { font-family: var(--font-serif); font-size: 3.8rem; font-weight: 700; line-height: 1.1; letter-spacing: 0.01em; color: var(--color-text); margin-bottom: 16px; }
 .about-hero__title { font-family: var(--font-serif); font-size: 1.02rem; color: var(--color-accent); font-weight: 500; margin-bottom: 6px; letter-spacing: 0.03em; }
-.about-hero__visual { flex-shrink: 0; }
+.about-hero__visual { position: relative; flex-shrink: 0; }
+/* 姓名印章：一点朱砂，压角 */
+.about-hero__seal {
+  position: absolute; right: -8px; bottom: -8px; z-index: 2;
+  width: 58px; height: 58px; border-radius: 50%;
+  background: var(--color-terra); color: #fffdf6;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-family: var(--font-serif); font-size: 1.02rem; font-weight: 700; line-height: 1.08;
+  letter-spacing: 0; box-shadow: var(--color-shadow-md); transform: rotate(-10deg);
+  border: 2px solid rgba(255, 253, 246, 0.6);
+}
 .about-hero__frame {
   width: 200px; height: 200px; border-radius: 50%; overflow: hidden;
   border: 1px solid var(--color-border); outline: 1px solid var(--color-border-hover);
@@ -487,7 +533,12 @@ onMounted(() => observe())
 .about-section { padding: 0; margin-bottom: var(--section-gap); }
 .about-section--compact { padding: 0; margin-bottom: 64px; }
 .about-section--footer { padding: 0; }
-.section-header--compact { margin-bottom: 36px; }
+.section-header--compact { position: relative; margin-bottom: 36px; }
+.section-header__no {
+  position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+  font-family: var(--font-serif); font-size: 2.4rem; font-weight: 700; line-height: 1;
+  color: var(--color-border); user-select: none;
+}
 
 /* === Bio === */
 .about-bio { max-width: 640px; }
@@ -501,6 +552,13 @@ onMounted(() => observe())
   padding-left: 16px;
   border-left: 2px solid var(--color-terra-subtle);
 }
+/* 正文首字下沉（仅第一段），书卷气 */
+.about-bio .about-bio__motto + p::first-letter {
+  font-family: var(--font-serif);
+  font-size: 2.3em; line-height: 0.9;
+  float: left; padding: 6px 10px 0 0;
+  color: var(--color-terra-deep);
+}
 
 /* === Stats Row === */
 .stats-row { display: flex; justify-content: center; gap: 0; border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
@@ -512,8 +570,9 @@ onMounted(() => observe())
 
 /* === Entry list（教育 / 项目 / 实践 / 综合素质） === */
 .entry-list { display: flex; flex-direction: column; }
-.entry { display: grid; grid-template-columns: 132px 1fr; gap: 28px; padding: 24px 0; border-top: 1px solid var(--color-border); }
+.entry { display: grid; grid-template-columns: 132px 1fr; gap: 28px; padding: 24px 0; border-top: 1px solid var(--color-border); transition: background var(--transition-soft); }
 .entry:last-child { border-bottom: 1px solid var(--color-border); }
+.entry:hover { background: var(--color-surface); }
 .entry--tight { padding: 18px 0; }
 .entry__date { font-family: var(--font-sans); font-size: 0.76rem; font-weight: 600; letter-spacing: 0.03em; color: var(--color-terra-deep); padding-top: 4px; line-height: 1.5; }
 .entry__title { font-family: var(--font-serif); font-size: 1.12rem; font-weight: 600; letter-spacing: 0.02em; line-height: 1.45; color: var(--color-text); }
@@ -552,6 +611,18 @@ onMounted(() => observe())
 .honors-card__title { font-size: 0.88rem; font-weight: 600; color: var(--color-text); line-height: 1.35; }
 .honors-card__detail { font-size: 0.76rem; color: var(--color-text-muted); line-height: 1.45; margin-top: 2px; font-family: var(--font-cn); }
 
+/* 证书缩略图 */
+.honors-card__thumbwrap { position: relative; flex-shrink: 0; margin-left: auto; border-radius: 6px; overflow: hidden; cursor: zoom-in; line-height: 0; }
+.honors-card__thumb { width: 84px; height: 56px; object-fit: cover; display: block; transition: transform 0.3s var(--ease-out); }
+.honors-card__thumbwrap:hover .honors-card__thumb { transform: scale(1.06); }
+.honors-card__zoom { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(43, 42, 38, 0.35); color: #fff; opacity: 0; transition: opacity 0.2s; }
+.honors-card__thumbwrap:hover .honors-card__zoom { opacity: 1; }
+.honors-card__hint { padding: 10px 18px 12px; font-size: 0.76rem; color: var(--color-text-light); border-top: 1px solid var(--color-border); font-family: var(--font-cn); }
+
+/* 证书大图灯箱 */
+.lightbox { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); z-index: 200; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.lightbox__img { max-width: 90vw; max-height: 90vh; border-radius: 8px; }
+
 /* === Stack === */
 .stack-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
 .stack-card { padding: 26px 28px; }
@@ -569,7 +640,11 @@ onMounted(() => observe())
 .contact-row { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
 .contact-item { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--color-border); }
 .contact-item:last-of-type { border-bottom: none; margin-bottom: 18px; }
-.contact-item__icon { font-size: 1.2rem; width: 36px; text-align: center; flex-shrink: 0; }
+.contact-item__icon {
+  font-size: 1.2rem; width: 38px; height: 38px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%; background: var(--color-accent-soft); border: 1px solid var(--color-accent-subtle);
+}
 .contact-item__label { font-size: 0.72rem; color: var(--color-text-light); text-transform: uppercase; letter-spacing: 0.1em; min-width: 60px; }
 .contact-item__value { font-size: 0.92rem; font-weight: 500; color: var(--color-text); margin-left: auto; }
 .contact-item__value--link { transition: var(--transition-soft); }
@@ -602,6 +677,8 @@ onMounted(() => observe())
 
 @media (max-width: 768px) {
   .about-hero__inner { flex-direction: column-reverse; gap: 32px; text-align: center; }
+  .about-hero__seal { width: 50px; height: 50px; font-size: 0.9rem; right: 0; bottom: 0; }
+  .section-header__no { display: none; }
   .about-hero__name { font-size: 2.4rem; }
   .about-hero__frame { width: 150px; height: 150px; }
   .about-hero__motto { margin-left: auto; margin-right: auto; }
