@@ -46,13 +46,39 @@
       </div>
     </section>
 
+    <!-- Timeline -->
+    <section class="about-section">
+      <div class="container">
+        <div class="section-header section-header--compact reveal">
+          <span class="section-label">Timeline</span>
+          <h2 class="section-title">成长轨迹</h2>
+          <span class="section-header__no" aria-hidden="true">01</span>
+          <p class="section-subtitle">从 2025 年 9 月踏入北物校门开始——项目、竞赛与证书，按时间一一铺开。</p>
+        </div>
+        <div class="timeline">
+          <article v-for="(t, i) in timeline" :key="i" class="timeline__item reveal" :class="'reveal-delay-' + (i % 4 + 1)">
+            <span class="timeline__dot" :class="'timeline__dot--' + t.kind" aria-hidden="true"></span>
+            <div class="timeline__card card">
+              <div class="timeline__head">
+                <span class="timeline__date mono">{{ t.dateLabel }}</span>
+                <span class="timeline__tag" :class="'timeline__tag--' + t.kind">{{ t.tag }}</span>
+              </div>
+              <h3 class="timeline__title">{{ t.title }}</h3>
+              <p class="timeline__desc">{{ t.desc }}</p>
+              <img v-if="t.img" :src="t.img" class="timeline__thumb" :alt="t.title + ' 证书'" loading="lazy" @click="viewCert(t.img)" />
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <!-- Education -->
     <section class="about-section">
       <div class="container">
         <div class="section-header section-header--compact reveal">
           <span class="section-label">Education</span>
           <h2 class="section-title">教育背景</h2>
-          <span class="section-header__no" aria-hidden="true">01</span>
+          <span class="section-header__no" aria-hidden="true">02</span>
         </div>
         <div class="entry-list">
           <article class="entry reveal">
@@ -76,7 +102,7 @@
         <div class="section-header section-header--compact reveal">
           <span class="section-label">Honors</span>
           <h2 class="section-title">获奖荣誉 &amp; 证书</h2>
-          <span class="section-header__no" aria-hidden="true">02</span>
+          <span class="section-header__no" aria-hidden="true">03</span>
         </div>
         <div class="honors-card card reveal reveal-delay-1">
           <div class="honors-card__grid">
@@ -106,7 +132,7 @@
         <div class="section-header section-header--compact reveal">
           <span class="section-label">Projects</span>
           <h2 class="section-title">项目实践</h2>
-          <span class="section-header__no" aria-hidden="true">03</span>
+          <span class="section-header__no" aria-hidden="true">04</span>
           <p class="section-subtitle">从桌面工具到全栈 Web 服务，从数据采集到 AI 应用——每个项目都是一次自学成果的落地。</p>
         </div>
         <div class="entry-list">
@@ -136,7 +162,7 @@
         <div class="section-header section-header--compact reveal">
           <span class="section-label">Experience</span>
           <h2 class="section-title">实践经历</h2>
-          <span class="section-header__no" aria-hidden="true">04</span>
+          <span class="section-header__no" aria-hidden="true">05</span>
         </div>
         <div class="entry-list">
           <article class="entry reveal">
@@ -159,7 +185,7 @@
         <div class="section-header section-header--compact reveal">
           <span class="section-label">Skills</span>
           <h2 class="section-title">技术栈 &amp; AI 工程化</h2>
-          <span class="section-header__no" aria-hidden="true">05</span>
+          <span class="section-header__no" aria-hidden="true">06</span>
         </div>
         <div class="stack-grid">
           <div v-for="(card, i) in stackCards" :key="card.title" class="stack-card card reveal" :class="'reveal-delay-' + (i + 1)">
@@ -181,7 +207,7 @@
         <div class="section-header section-header--compact reveal">
           <span class="section-label">Character</span>
           <h2 class="section-title">综合素质</h2>
-          <span class="section-header__no" aria-hidden="true">06</span>
+          <span class="section-header__no" aria-hidden="true">07</span>
         </div>
         <div class="entry-list">
           <article v-for="q in qualities" :key="q.label" class="entry entry--tight reveal">
@@ -211,7 +237,7 @@
         <div class="section-header section-header--compact reveal">
           <span class="section-label">Connect</span>
           <h2 class="section-title">联系我</h2>
-          <span class="section-header__no" aria-hidden="true">07</span>
+          <span class="section-header__no" aria-hidden="true">08</span>
         </div>
         <div class="contact-row reveal">
           <div class="contact-row__main">
@@ -300,15 +326,17 @@ const stats = ref([
   { icon: "🎓", number: "3.52", label: "GPA / 4.0" },
   { icon: "🧩", number: "5", label: "项目实践" },
   { icon: "📦", number: "16", label: "开源项目" },
-  { icon: "🏅", number: "8", label: "荣誉证书" }
+  { icon: "🏅", number: "11", label: "荣誉奖项" }
 ])
 
 // 项目实践
 const projects = [
   {
     date: "2026.09 – 2026.10",
+    start: 202609,
     title: "财报智析 ｜ 上市公司年报财务分析工具",
     meta: "核心开发",
+    tl: "Python + PDF 解析 + 规则引擎 + DeepSeek，自动完成年报三表抽取与风险归因",
     points: [
       "使用 Python 构建年报解析引擎，从上市公司 PDF 年报中自动抽取资产负债表、利润表、现金流量表三大报表数据。",
       "实现偿债、营运、盈利、成长与现金流质量等核心财务指标计算，执行会计勾稽校验，结合规则引擎识别异常并评估财务风险。",
@@ -318,9 +346,11 @@ const projects = [
   },
   {
     date: "2026.05 – 至今",
+    start: 202605,
     title: "慧食健康食谱平台",
     meta: "独立开发",
     note: "软件著作权申请中",
+    tl: "Flask + MySQL 全栈，三餐推荐 / AI 问答 / 打卡闭环，软著申请中",
     points: [
       "独立完成 Flask 3.x + MySQL 全栈开发，实现用户注册登录、Session 认证、三餐智能推荐、AI 问答与签到打卡等完整业务闭环。",
       "集成 OpenAI 兼容接口（讯飞星火等）实现 AI 对话与个性化食谱推荐；前端基于 HTML / CSS / JavaScript + Vue 构建响应式界面。",
@@ -330,8 +360,10 @@ const projects = [
   },
   {
     date: "2025.11 – 2026.02",
+    start: 202511,
     title: "12306 高铁票价查询工具",
     meta: "独立开发",
+    tl: "Tkinter 图形界面 + Requests/XPath 数据解析，价位散点图对比",
     points: [
       "基于 Tkinter 开发图形界面，结合 Requests + XPath 解析 12306 公开余票及价格数据，实现车次筛选与票价对比。",
       "利用 Matplotlib 绘制不同车次价位散点图，集成异常处理与本地缓存，提升查询效率与用户体验。",
@@ -340,8 +372,10 @@ const projects = [
   },
   {
     date: "2025.12",
+    start: 202512,
     title: "医智通 Medi_Info_Hub",
     meta: "独立开发",
+    tl: "CustomTkinter 桌面端，集成讯飞星火 AI 医生与本地 SQLite 档案",
     points: [
       "Python + CustomTkinter 桌面端健康服务应用，集成讯飞星火 AI 医生，支持智能问诊与多轮对话记忆。",
       "聚合健康科普、医疗新闻与医院挂号入口，使用 SQLite 完成本地数据存储。",
@@ -350,13 +384,51 @@ const projects = [
   },
   {
     date: "2025.10 – 2025.12",
+    start: 202510,
     title: "北京物资学院校园交互指南",
     meta: "独立开发",
+    tl: "Vue 3 + Vite 交互式校园地图、建筑查询与路径导航",
     points: [
       "基于 Vue 3 + Vite 构建响应式前端，实现交互式地图、建筑信息查询与校内路径导航。",
       "组件化开发 + 动态数据绑定，优化移动端浏览体验与页面加载性能。",
     ],
     chips: ["Vue 3", "Vite", "JavaScript"],
+  },
+  {
+    date: "2026.03 – 2026.06",
+    start: 202603,
+    title: "医讯通 · 智慧医养健康服务系统",
+    meta: "团队项目 · 负责人",
+    tl: "社区医养健康服务系统，获“挑战杯”首都大学生创业计划竞赛三等奖",
+    points: [
+      "面向社区医养场景的健康服务系统，覆盖在线问诊、健康档案与服务流程管理。",
+      "作为“青砺基层”社会治理专项赛参赛项目，获“青创北京”2026 年“挑战杯”首都大学生创业计划竞赛三等奖。",
+    ],
+    chips: ["Python", "AI 应用", "团队协作"],
+  },
+  {
+    date: "2026.09 – 2026.11",
+    start: 202609,
+    title: "一杯茶里的中国礼",
+    meta: "团队项目 · 扬帆起航队",
+    tl: "茶文化主题国际贸易实战项目，获全国总决赛二等奖",
+    points: [
+      "以中国茶文化为主题的国际贸易实战项目，完成市场分析、贸易流程设计与路演答辩。",
+      "获 2026 年全国高校商业精英挑战赛国际贸易竞赛（国际贸易与商务专题赛道）全国总决赛二等奖。",
+    ],
+    chips: ["国际贸易", "路演答辩", "团队协作"],
+  },
+  {
+    date: "2026.10 – 至今",
+    start: 202610,
+    title: "个人博客 My_Blog（多端同步版）",
+    meta: "独立开发",
+    tl: "Vue 3 + Vite + Node/SQLite，作品集 / 兴趣 / 关于我多页站点，内容多端同步",
+    points: [
+      "独立完成前端、内容与后台编辑面板：作品集、项目、兴趣爱好、关于我等多页展示。",
+      "Node + SQLite 内容后端 + 本地缓存兜底，支持多设备同步与图片上传压缩。",
+    ],
+    chips: ["Vue 3", "Vite", "Node.js", "SQLite"],
   },
 ]
 
@@ -397,19 +469,64 @@ const qualities = [
   },
 ]
 
-// 获奖荣誉与证书（与简历一致，8 项）
+// 获奖荣誉与证书（与「证书（带码）」文件夹一致，共 11 项；服务器有数据时覆盖）
 const defaultHonors = [
-  { icon: "🏆", kind: "award", title: "2026 中国国际大学生创新大赛", detail: "省级二等奖 · 负责人" },
-  { icon: "✔", kind: "cert", title: "大学英语六级（CET-6）", detail: "538 分" },
-  { icon: "🏆", kind: "award", title: "北京大学生创新创业大赛", detail: "三等奖 · 负责人" },
-  { icon: "🏆", kind: "award", title: "2026 全国大学生英语竞赛（NECCS）", detail: "三等奖" },
-  { icon: "🏆", kind: "award", title: "第三届“潮头杯”创新创业大赛", detail: "校级二等奖 · 负责人" },
-  { icon: "✔", kind: "cert", title: "全国计算机等级考试二级", detail: "MS Office + Python 程序设计" },
-  { icon: "🏆", kind: "award", title: "2026 年挑战杯", detail: "三等奖" },
-  { icon: "🏆", kind: "award", title: "2026 年暑期社会实践", detail: "校级一等奖" },
+  { icon: "✔", kind: "cert", date: "2025.12", title: "全国大学英语四级考试（CET-4）", detail: "603 分 · 口试优秀" },
+  { icon: "✔", kind: "cert", date: "2026.03", title: "全国计算机等级考试（NCRE）· MS Office 高级应用与设计", detail: "二级合格" },
+  { icon: "🏆", kind: "award", date: "2026.05", title: "2026 年全国大学生英语竞赛（NECCS）", detail: "C 类三等奖" },
+  { icon: "🏆", kind: "award", date: "2026.06", title: "医讯通——智慧医养健康服务系统", detail: "三等奖 · “挑战杯”首都大学生创业计划竞赛 · 社会治理专项赛" },
+  { icon: "✔", kind: "cert", date: "2026.06", title: "全国大学英语六级考试（CET-6）", detail: "538 分" },
+  { icon: "🏆", kind: "award", date: "2026.07", title: "慧食图谱——基于中医舌诊辨识的私人健康营养管家", detail: "三等奖 · 第五届北京大学生创新创业大赛（民生服务赛道）" },
+  { icon: "🏆", kind: "award", date: "2026.07", title: "慧食图谱", detail: "二等奖 · 北京物资学院第三届“潮头杯”创新创业大赛" },
+  { icon: "✔", kind: "cert", date: "2026.09", title: "全国计算机等级考试（NCRE）· Python 语言程序设计", detail: "二级合格" },
+  { icon: "🏆", kind: "award", date: "2026.10", title: "2026 中国国际大学生创新大赛", detail: "省级二等奖 · 负责人" },
+  { icon: "🏆", kind: "award", date: "2026.11", title: "慧食图谱团队", detail: "一等奖 · 2026 年北京物资学院暑假社会实践活动" },
+  { icon: "🏆", kind: "award", date: "2026.11", title: "一杯茶里的中国礼", detail: "全国总决赛二等奖 · 全国高校商业精英挑战赛国际贸易竞赛" },
 ]
 const honors = ref(defaultHonors)
 const hasCertImages = computed(() => honors.value.some((h) => h.img))
+
+/* 成长轨迹：入学节点 + 项目 + 荣誉/证书，按时间升序 */
+const timeline = computed(() => {
+  const items = [
+    {
+      kind: "edu",
+      tag: "教育",
+      date: 202509,
+      dateLabel: "2025.09",
+      title: "入读北京物资学院 · 金融科技专业",
+      desc: "2025 级本科生 · 经济学部 · 北京",
+      img: "",
+    },
+  ]
+  projects.forEach((p) => {
+    if (!p.start) return
+    items.push({
+      kind: "project",
+      tag: "项目",
+      date: p.start,
+      dateLabel: p.date,
+      title: p.title,
+      desc: p.tl || [p.meta, p.note].filter(Boolean).join(" · "),
+      img: "",
+    })
+  })
+  honors.value.forEach((h) => {
+    if (!h.date) return
+    const key = Number(String(h.date).replace(/\./g, ""))
+    if (!key) return
+    items.push({
+      kind: h.kind === "cert" ? "cert" : "award",
+      tag: h.kind === "cert" ? "证书" : "竞赛",
+      date: key,
+      dateLabel: h.date,
+      title: h.title,
+      desc: h.detail,
+      img: h.img || "",
+    })
+  })
+  return items.sort((a, b) => a.date - b.date)
+})
 
 const contacts = ref([
   { icon: "✉", label: "Email", value: "13146617300@163.com", href: "mailto:13146617300@163.com" },
@@ -435,7 +552,9 @@ function applySavedAbout() {
     // 获奖与证书：优先结构化奖项（可带证书图片），旧版按文本行解析
     const awards = Array.isArray(d.awardsList)
       ? d.awardsList.map((a) => ({
-          icon: "🏆", kind: "award",
+          icon: a.icon || "🏆",
+          kind: a.kind || "award",
+          date: String(a.date || ""),
           title: String(a.project || a.contest || ""),
           detail: [a.prize, a.project ? a.contest : ""].filter(Boolean).join(" · "),
           img: String(a.img || ""),
@@ -452,7 +571,10 @@ function applySavedAbout() {
       if (awards[i]) merged.push(awards[i])
       if (certs[i]) merged.push(certs[i])
     }
-    if (merged.length) honors.value = merged
+    if (merged.length) {
+      honors.value = merged
+      stats.value = stats.value.map((s) => (s.label === "荣誉奖项" ? { ...s, number: String(merged.length) } : s))
+    }
   } catch (e) { /* site_about 内容损坏时回退默认 */ }
 }
 
@@ -638,6 +760,48 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown))
 .honors-card__thumbwrap:hover .honors-card__zoom { opacity: 1; }
 .honors-card__hint { padding: 10px 18px 12px; font-size: 0.76rem; color: var(--color-text-light); border-top: 1px solid var(--color-border); font-family: var(--font-cn); }
 
+/* === Timeline（成长轨迹） === */
+.timeline { position: relative; max-width: 860px; margin: 0 auto; padding-left: 34px; }
+.timeline::before {
+  content: ""; position: absolute; left: 9px; top: 8px; bottom: 8px; width: 1px;
+  background: linear-gradient(to bottom, var(--color-border-hover), var(--color-border));
+}
+.timeline__item { position: relative; margin-bottom: 16px; }
+.timeline__dot {
+  position: absolute; left: -34px; top: 24px; width: 19px; height: 19px;
+  display: flex; align-items: center; justify-content: center;
+}
+.timeline__dot::after {
+  content: ""; width: 9px; height: 9px; border-radius: 50%;
+  background: var(--color-surface); border: 2px solid var(--color-border-hover);
+}
+.timeline__dot--edu::after { border-color: var(--color-accent); background: var(--color-accent); }
+.timeline__dot--project::after { border-color: var(--color-moss); background: var(--color-moss); }
+.timeline__dot--award::after { border-color: var(--color-terra); background: var(--color-terra); }
+.timeline__dot--cert::after { border-color: var(--color-amber); background: var(--color-amber); }
+.timeline__card { padding: 18px 22px; transition: var(--transition-soft); }
+.timeline__card:hover { transform: translateY(-2px); box-shadow: var(--color-shadow-md); }
+.timeline__head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.timeline__date {
+  font-family: var(--font-sans); font-size: 0.74rem; font-weight: 600;
+  letter-spacing: 0.04em; color: var(--color-terra-deep);
+}
+.timeline__tag {
+  font-size: 0.64rem; font-weight: 600; padding: 2px 9px; border-radius: 999px;
+  border: 1px solid var(--color-border); color: var(--color-text-muted); font-family: var(--font-cn);
+}
+.timeline__tag--edu { color: var(--color-accent); border-color: var(--color-accent-subtle); background: var(--color-accent-soft); }
+.timeline__tag--project { color: var(--color-moss-deep); border-color: rgba(111, 133, 89, 0.3); background: var(--color-moss-soft); }
+.timeline__tag--award { color: var(--color-terra-deep); border-color: var(--color-terra-subtle); background: var(--color-terra-soft); }
+.timeline__tag--cert { color: var(--color-amber-deep); border-color: rgba(184, 137, 46, 0.3); background: var(--color-amber-soft); }
+.timeline__title { font-family: var(--font-serif); font-size: 1.02rem; font-weight: 600; line-height: 1.45; color: var(--color-text); }
+.timeline__desc { font-size: 0.84rem; color: var(--color-text-muted); line-height: 1.7; margin-top: 4px; font-family: var(--font-cn); }
+.timeline__thumb {
+  margin-top: 10px; width: 128px; border-radius: 8px; border: 1px solid var(--color-border);
+  cursor: zoom-in; transition: transform 0.3s var(--ease-out);
+}
+.timeline__thumb:hover { transform: scale(1.04); }
+
 /* 证书大图灯箱 */
 .lightbox { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); z-index: 200; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .lightbox__img { max-width: 90vw; max-height: 90vh; border-radius: 8px; }
@@ -698,6 +862,9 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown))
   .about-hero__inner { flex-direction: column-reverse; gap: 32px; text-align: center; }
   .about-hero__seal { width: 50px; height: 50px; font-size: 0.9rem; right: 0; bottom: 0; }
   .section-header__no { display: none; }
+  .timeline { padding-left: 26px; }
+  .timeline::before { left: 8px; }
+  .timeline__dot { left: -26px; }
   .about-hero__name { font-size: 2.4rem; }
   .about-hero__frame { width: 150px; height: 150px; }
   .about-hero__motto { margin-left: auto; margin-right: auto; }

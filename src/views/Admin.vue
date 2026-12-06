@@ -393,6 +393,7 @@ function normalizeAwards(about) {
   if (Array.isArray(about.awardsList)) {
     return about.awardsList.map((a) => ({
       project: String(a.project || ""), prize: String(a.prize || ""), contest: String(a.contest || ""), img: String(a.img || ""),
+      date: String(a.date || ""), kind: a.kind === "cert" ? "cert" : "award", icon: a.icon || "",
     }))
   }
   return (about.awardsRaw || "").split("\n").map((l) => l.trim()).filter(Boolean)
@@ -406,14 +407,19 @@ function awardsToRaw(list) {
 
 /* 后台未填写过时，预填一份与前台默认一致的奖项/证书，方便直接编辑与配图 */
 const DEFAULT_AWARDS = [
-  { project: "", prize: "省级二等奖", contest: "2026 中国国际大学生创新大赛", img: "" },
-  { project: "", prize: "三等奖", contest: "北京大学生创新创业大赛", img: "" },
-  { project: "", prize: "三等奖", contest: "2026 全国大学生英语竞赛（NECCS）", img: "" },
-  { project: "", prize: "校级二等奖", contest: "第三届“潮头杯”创新创业大赛", img: "" },
-  { project: "", prize: "三等奖", contest: "2026 年挑战杯", img: "" },
-  { project: "", prize: "校级一等奖", contest: "2026 年暑期社会实践", img: "" },
+  { project: "", prize: "603 分 · 口试优秀", contest: "全国大学英语四级考试（CET-4）", img: "", date: "2025.12", kind: "cert", icon: "✔" },
+  { project: "", prize: "二级合格", contest: "全国计算机等级考试（NCRE）· MS Office 高级应用与设计", img: "", date: "2026.03", kind: "cert", icon: "✔" },
+  { project: "", prize: "C 类三等奖", contest: "2026 年全国大学生英语竞赛（NECCS）", img: "", date: "2026.05" },
+  { project: "医讯通——智慧医养健康服务系统", prize: "三等奖", contest: "“青创北京”2026 年“挑战杯”首都大学生创业计划竞赛 · “青砺基层”社会治理专项赛", img: "", date: "2026.06" },
+  { project: "", prize: "538 分", contest: "全国大学英语六级考试（CET-6）", img: "", date: "2026.06", kind: "cert", icon: "✔" },
+  { project: "慧食图谱——基于中医舌诊辨识的私人健康营养管家", prize: "三等奖 · 负责人", contest: "第五届北京大学生创新创业大赛（民生服务赛道）", img: "", date: "2026.07" },
+  { project: "慧食图谱", prize: "二等奖", contest: "北京物资学院第三届“潮头杯”创新创业大赛", img: "", date: "2026.07" },
+  { project: "", prize: "二级合格", contest: "全国计算机等级考试（NCRE）· Python 语言程序设计", img: "", date: "2026.09", kind: "cert", icon: "✔" },
+  { project: "", prize: "省级二等奖 · 负责人", contest: "2026 中国国际大学生创新大赛", img: "", date: "2026.10" },
+  { project: "慧食图谱团队", prize: "一等奖", contest: "2026 年北京物资学院暑假社会实践活动", img: "", date: "2026.11" },
+  { project: "一杯茶里的中国礼", prize: "全国总决赛二等奖", contest: "2026 年全国高校商业精英挑战赛国际贸易竞赛（国际贸易与商务专题赛道）", img: "", date: "2026.11" },
 ]
-const DEFAULT_CERTS_RAW = "大学英语六级（CET-6）,538 分\n全国计算机等级考试二级,MS Office + Python 程序设计"
+const DEFAULT_CERTS_RAW = ""
 
 function ensureAboutDefaults() {
   if (!aboutForm.awardsList.length && !aboutForm.awardsRaw) {
