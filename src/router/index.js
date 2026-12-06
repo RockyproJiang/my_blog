@@ -2,6 +2,7 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 import Home from '@/views/Home.vue'
 import About from '@/views/About.vue'
 import Projects from '@/views/Projects.vue'
+import Sites from '@/views/Sites.vue'
 import Interests from '@/views/Interests.vue'
 import Admin from '@/views/Admin.vue'
 import NotFound from '@/views/NotFound.vue'
@@ -10,6 +11,7 @@ const routes = [
   { path: '/', name: 'Home', component: Home },
   { path: '/about', name: 'About', component: About },
   { path: '/projects', name: 'Projects', component: Projects },
+  { path: '/sites', name: 'Sites', component: Sites },
   { path: '/interests', name: 'Interests', component: Interests },
   // 兴趣已整合进单页：旧详情链接重定向到 /interests（锚点定位到对应板块）
   { path: '/interests/:id', redirect: (to) => ({ path: '/interests', hash: '#interest-' + (to.params.id || '') }) },

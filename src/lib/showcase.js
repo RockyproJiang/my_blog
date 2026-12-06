@@ -86,10 +86,10 @@ export const DEFAULT_SITES = [
   },
 ]
 
-/** 读取展示位列表（服务器没有该键时用默认站点） */
+/** 读取展示位列表（服务器没有该键或列表为空时用默认站点） */
 export function loadSites() {
   const arr = getKey(KEY, null)
-  if (Array.isArray(arr)) return arr
+  if (Array.isArray(arr) && arr.length) return arr
   return DEFAULT_SITES.map((s) => ({ ...s }))
 }
 

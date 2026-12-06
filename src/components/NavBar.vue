@@ -33,6 +33,7 @@ const scrolled = ref(false)
 const mobileOpen = ref(false)
 const links = [
   { path: '/', label: '首页' },
+  { path: '/sites', label: '站点' },
   { path: '/projects', label: '项目' },
   { path: '/interests', label: '兴趣' },
   { path: '/about', label: '个人' }
