@@ -35,8 +35,8 @@ const DB_PATH = process.env.DB_PATH || path.join(DATA_DIR, "blog.db")
 const PORT = Number(process.env.PORT || 8790)
 const HOST = process.env.HOST || "127.0.0.1"
 
-// 管理员密码：可用环境变量覆盖。留了默认值以免首次部署无法登录。
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "20061014admin"
+// 管理员默认账号：admin / 1234（可用环境变量覆盖 ADMIN_PASSWORD）
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "1234"
 const TOKEN_TTL_MS = 1000 * 60 * 60 * 24 * 30 // 30 天
 
 // 单次请求体上限：图片以 dataURL 形式存放，给到 30MB 余量
